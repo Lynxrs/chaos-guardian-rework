@@ -59,7 +59,8 @@ Réglages : `chaos_seal_enabled`, `chaos_seal_consumed`. La barre de boss affich
 
 ## Dépôt Git
 
-Le code est versionné sur la forge (`Lynxrs/chaos-guardian-rework`). Le dépôt ne contient aucun fichier de DE :
+Code public : https://github.com/Lynxrs/chaos-guardian-rework (copie de travail aussi sur la forge privée ; `git push` envoie aux deux).
+Le dépôt ne contient aucun fichier de DE :
 les jars de DE, Brandon's Core et CodeChicken Lib sont téléchargés à la compilation depuis CurseForge via CurseMaven
 (identifiants de fichiers dans `addon/gradle.properties`).
 Ne sont pas versionnés : `tools/`, `decompiled/` (code de DE décompilé, à ne jamais publier), `libs/`, `jar/`, `server/`, et les dossiers `build/` et `run/` de Gradle.
