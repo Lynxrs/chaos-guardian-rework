@@ -1,0 +1,23 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.chaosrework.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PhaseAccessor",
+    "LaserBeamPhaseAccessor",
+    "ChargeUpPhaseAccessor",
+    "PhaseManagerMixin",
+    "LaserBeamPhaseMixin",
+    "ChargeUpPhaseMixin",
+    "ChargingPlayerPhaseMixin",
+    "StartPhaseMixin",
+    "GroundEffectPhaseMixin",
+    "GuardianFightManagerMixin",
+    "GuardianCrystalEntityMixin",
+    "DraconicGuardianEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,11 @@
+# Outils et fichiers générés localement
+/tools/
+/decompiled/
+/libs/
+/jar/
+addon/build/
+addon/run/
+addon/.gradle/
+.gradle/
+.idea/
+*.iml

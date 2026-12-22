@@ -1,0 +1,36 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="Chaos Guardian Rework"
+description='''Refonte du combat contre le Chaos Guardian de Draconic Evolution : cristal actif, balises, ancres, attaques au sol, butin bonus.'''
+# Mod côté serveur : les joueurs n'ont pas besoin de l'installer pour rejoindre un serveur qui l'a.
+displayTest="IGNORE_SERVER_VERSION"
+
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="draconicevolution"
+type="required"
+versionRange="[3.1.4,)"
+ordering="AFTER"
+side="BOTH"
