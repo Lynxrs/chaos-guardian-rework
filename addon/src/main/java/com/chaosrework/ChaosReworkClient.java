@@ -11,5 +11,6 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 public final class ChaosReworkClient {
     public ChaosReworkClient(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        EffectRenderer.init();
     }
 }

@@ -17,6 +17,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.slf4j.Logger;
 
 /** Point d'entrée de l'addon. La logique du combat tourne côté serveur ; les objets existent des deux côtés. */
@@ -31,6 +32,8 @@ public final class ChaosRework {
     public ChaosRework(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         ModItems.register(modBus);
+        modBus.addListener(RegisterPayloadHandlersEvent.class, Impulse::register);
+        modBus.addListener(RegisterPayloadHandlersEvent.class, Effect::register);
         modBus.addListener(ModConfigEvent.Loading.class, e -> onConfigChanged());
         modBus.addListener(ModConfigEvent.Reloading.class, e -> onConfigChanged());
 

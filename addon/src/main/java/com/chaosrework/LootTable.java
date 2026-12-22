@@ -17,6 +17,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
@@ -47,7 +48,7 @@ public final class LootTable {
     }
 
     /** Charge loot.json ; renvoie un message à afficher (erreurs comprises). */
-    public static synchronized String load() {
+    public static synchronized Component load() {
         Path path = file();
         try {
             if (!Files.exists(path)) {
@@ -61,11 +62,11 @@ public final class LootTable {
                 root = JsonParser.parseReader(r).getAsJsonObject();
             }
             parse(root);
-            return "loot.json chargé";
+            return Component.translatable("commands.chaosrework.loot.loaded");
         } catch (Exception e) {
             ChaosRework.LOGGER.error("[Chaos Guardian Rework] loot.json illisible, valeurs par défaut utilisées", e);
             parse(defaults());
-            return "loot.json illisible (" + e.getMessage() + "), valeurs par défaut utilisées";
+            return Component.translatable("commands.chaosrework.loot.unreadable", String.valueOf(e.getMessage()));
         }
     }
 
@@ -169,7 +170,7 @@ public final class LootTable {
 
     private static JsonObject defaults() {
         JsonObject root = new JsonObject();
-        root.addProperty("_comment", "Butin bonus de Chaos Guardian Rework. Chances en %, parts en % à l'intérieur de chaque rareté. Rechargement : /chaosrework reload");
+        root.addProperty("_comment", "Chaos Guardian Rework bonus loot. Chances in %, shares in % within each rarity. Reload with: /chaosrework reload");
         JsonObject chances = new JsonObject();
         chances.add("long_fight", chances(45, 33, 17, 5));
         chances.add("medium_fight", chances(32, 35, 23, 10));

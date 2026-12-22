@@ -10,6 +10,7 @@ import com.brandon3055.draconicevolution.world.ChaosIslandFeature;
 import com.brandon3055.draconicevolution.DEConfig;
 import com.chaosrework.mixin.GuardianFightManagerAccessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -20,7 +21,7 @@ public final class Respawn {
     /** Distance maximale entre la position donnée et le cristal du chaos de l'île. */
     public static final double MAX_DISTANCE = 250;
 
-    public record Result(boolean ok, String message) {}
+    public record Result(boolean ok, Component message) {}
 
     private Respawn() {}
 
@@ -50,36 +51,39 @@ public final class Respawn {
      *                 s'approche du cristal du chaos (comme lors de la première rencontre).
      */
     public static Result respawn(ServerLevel level, Vec3 near, boolean skipWait) {
-        if (level.dimension() != net.minecraft.world.level.Level.END) return new Result(false, "Les îles du chaos sont dans l'End.");
+        if (level.dimension() != net.minecraft.world.level.Level.END) return fail("not_in_end");
         BlockPos origin = islandOrigin(near);
         if (origin == null || Vec3.atCenterOf(origin).distanceToSqr(near) > MAX_DISTANCE * MAX_DISTANCE) {
-            return new Result(false, "Aucune île du chaos à moins de " + (int) MAX_DISTANCE + " blocs.");
+            return fail("no_island", (int) MAX_DISTANCE);
         }
         // Un Gardien de cette île encore en vie ?
         for (var guardian : FightController.guardians()) {
             if (guardian.isAlive() && guardian.level() == level && origin.equals(guardian.getArenaOrigin())) {
-                return new Result(false, "Le Chaos Guardian de cette île est encore en vie.");
+                return fail("still_alive");
             }
         }
         // DE supprime le gestionnaire du combat à la mort du Gardien : s'il existe encore, le combat n'est pas fini.
         GuardianFightManager existing = nearestManager(level, Vec3.atCenterOf(origin));
         if (existing != null && origin.equals(existing.getArenaOrigin())) {
-            if (existing.respawnState != null) return new Result(false, "Une invocation du Gardien est déjà en cours sur cette île.");
+            if (existing.respawnState != null) return fail("in_progress");
             if (!((GuardianFightManagerAccessor) (Object) existing).chaosrework$isGuardianKilled()) {
-                return new Result(false, "Le combat de cette île n'est pas terminé (Gardien hors de portée ?).");
+                return fail("not_finished");
             }
             existing.removeEntity();
         }
 
+        Arena.restore(level, origin);
         restoreChaosCrystal(level, origin);
         GuardianFightManager manager = new GuardianFightManager(origin);
         WorldEntityHandler.addWorldEntity(level, manager);
         if (skipWait) manager.respawnState = GuardianSpawnState.PREPARING_TO_SUMMON_PILLARS;
         ((GuardianFightManagerAccessor) (Object) manager).chaosrework$setRespawnStateTicks(0);
         ChaosRework.LOGGER.info("[Chaos Guardian Rework] Réapparition du Gardien lancée sur l'île en {}", origin.toShortString());
-        return new Result(true, skipWait
-                ? "Invocation du Chaos Guardian lancée en " + origin.toShortString() + " (piliers, cristaux puis Gardien)."
-                : "Le Chaos Guardian réapparaîtra quand un joueur s'approchera du cristal du chaos (" + origin.toShortString() + ").");
+        return new Result(true, Component.translatable(skipWait ? "respawn.chaosrework.started" : "respawn.chaosrework.waiting", origin.toShortString()));
+    }
+
+    private static Result fail(String reason, Object... args) {
+        return new Result(false, Component.translatable("respawn.chaosrework." + reason, args));
     }
 
     /** Remet le cristal du chaos au centre (s'il a été cassé) et efface sa marque « vaincu ». */

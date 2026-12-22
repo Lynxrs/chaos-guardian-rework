@@ -22,7 +22,8 @@ Dépendance unique : Draconic Evolution (et donc Brandon's Core et CodeChicken L
 4. Aller sur une île du chaos dans l'End (ou en créer une avec les commandes de DE), en survie, et commencer le combat.
 5. Commandes (op) :
    - `/chaosrework status` : état du combat (phase, cristal actif, balise, ancres, cible, chrono)
-   - `/chaosrework test <laser|beacon|anchor|multistage|stun|target|shockwave|tail|breath|flight_cut|loot>` : lance une mécanique seule
+   - `/chaosrework test <laser|beacon|anchor|multistage|stun|target|shockwave|tail|breath|flight_cut|meteors|dive|rift|sweep|withers|lock_laser|arcs|nova|volley|loot>` : lance une mécanique seule
+   - `/chaosrework players <n>` : règle les attaques comme pour n joueurs, pour essayer seul (0 = vrai nombre)
    - `/chaosrework respawn` : fait réapparaître le Gardien de l'île la plus proche s'il a été vaincu (piliers, cristaux puis Gardien ; à lancer depuis l'End, près de l'île)
    - `/chaosrework reset` : arrête les mécaniques de l'addon, le Gardien reprend son comportement de base
    - `/chaosrework reload` : recharge `loot.json` (le TOML est relu automatiquement à chaque enregistrement)
@@ -43,10 +44,83 @@ Le Sceau se fabrique avec ses trois composants. Recettes par défaut (modifiable
 
 Réglages : `chaos_seal_enabled`, `chaos_seal_consumed`. La barre de boss affiche aussi la phase du combat (`bossbar_phase_indicator`).
 
+## Phase des cristaux
+
+Entre deux attaques de DE, un événement se produit régulièrement (toutes les 14 à 24 s en solo, de plus en plus souvent à plusieurs ; section `crystal_events`, mêmes règles de tirage que ci-dessous) :
+
+| Événement | Déroulement | Réglages |
+|---|---|---|
+| Réseau du Chaos | Des murs d'énergie s'allument entre des piliers, puis brûlent ceux qui les touchent pendant 8 s | `arcs_*` |
+| Surcharge | Des cristaux se chargent, puis envoient chacun une onde à sauter | `nova_*` |
+| Laser verrouillé | Le rayon de visée suit un joueur, devient rouge et se fige, puis tire 0,8 s après : faire un pas de côté ou s'abriter. Le Gardien continue à voler | `lock_laser_*` |
+| Pluie, faille | Voir la phase finale | `crystal_meteor_weight`, `crystal_rift_weight` |
+
+Une fois un cristal détruit, la balise suivante apparaît après 12 s (`next_crystal_delay_seconds`).
+
+Les tours de DE flottent et leur bas est plein de trous. Quand un cristal devient actif, sa tour reçoit donc un pied en obsidienne qui arrête le laser (`active_pillar_base_enabled`, retiré à la fin du combat), et la balise se pose à plat juste derrière.
+
+## Terrain (section `terrain`)
+
+- **Abris** : 12 murs d'obsidienne sortent du sol au début du combat et disparaissent à la fin (`covers_*`).
+- **Explosion finale** : pendant l'agonie du Gardien, un cercle rouge, un titre et un compte à rebours disent de quitter le centre. L'explosion ne blesse que les joueurs, jamais les objets (`death_explosion_*`).
+- **Cratère** : il met le cristal du chaos à découvert, et il est rebouché si le Gardien réapparaît (`crater_radius_blocks`, 0 pour ne pas toucher à l'île). Les blocs retirés sont notés dans la sauvegarde du monde.
+
+## Rabaissement
+
+Le Gardien est tiré en ligne droite à son point bas, y reste enchaîné 5 s, puis se bat sur place pendant le reste des 25 s : onde de choc, queue, souffle, salve de boules de feu, laser verrouillé, et parfois le laser ou le bombardement de DE.
+
+## Effets visibles
+
+Les zones, anneaux et faisceaux sont dessinés par l'addon en plus des particules : ils se voient de loin, avec ou sans shaders (`bright_effects_enabled`).
+
+## Attaques de la phase finale
+
+Quand le Gardien vole librement, l'addon ajoute ses attaques entre celles de DE (tirage au poids, jamais deux fois de suite la même) :
+
+| Attaque | Déroulement | Réglages |
+|---|---|---|
+| Pluie du Chaos | Des cercles apparaissent sur les joueurs, des météores y tombent 1,5 s après | `meteor_*` |
+| Piqué | Il monte, marque un point, s'y écrase et une onde de choc en part | `dive_*` |
+| Faille gravitationnelle | Un vortex attire les joueurs pendant 5 s puis explose | `rift_*` |
+| Balayage chaotique | Deux rayons tournent autour de l'île : sauter par-dessus ou s'abriter derrière un pilier (vol coupé) | `sweep_*` |
+| Laser verrouillé | Voir la phase des cristaux | `lock_laser_*` |
+| Escouade de Withers | Un Guardian Wither en solo, davantage à plusieurs | `wither_squad_*` |
+
+Section `final_attacks` de la config. Un poids à 0 désactive l'attaque ; `final_attack_shortest_gap_seconds_*` et `final_attack_longest_gap_seconds_*` règlent la fréquence.
+
+L'attaque multi-étapes invoque 3 à 4 Withers au lieu de 8 à 13 (`multistage_wither_count_min` / `max`), sans renforts pendant les tirs (`multistage_wither_reinforcements`).
+Les balises de seconde moitié en invoquent 1 (`second_half_wither_count`).
+Un fichier de config créé avant une mise à jour garde ses anciennes valeurs : pour profiter des nouveaux réglages par défaut, supprimer la ligne concernée (ou le fichier) et relancer.
+
+## Réglages selon le nombre de joueurs
+
+Chaque réglage qui finit par `_min_players` a un jumeau `_max_players` : le premier s'applique à 1 joueur, le second à 10, et la valeur évolue régulièrement entre les deux.
+Ces deux nombres se changent dans la section `multiplayer` (`scaling_min_players`, `scaling_max_players`).
+Au-delà de 10 joueurs, tout continue d'augmenter au même rythme, sans limite de nombre d'attaques (`scaling_continues_beyond_max = false` pour s'arrêter là).
+Le nombre de joueurs est recompté en permanence ; créatif et spectateur ne comptent pas.
+
+| Réglage | 1 joueur | 10 joueurs |
+|---|---|---|
+| Attente entre deux attaques de la phase finale | 12 à 20 s | 2,5 à 6 s |
+| Attaques ajoutées en même temps (`final_simultaneous_attacks`) | 1 | 4 |
+| Pause entre deux attaques de base de DE (`base_attack_min_gap_seconds`) | 8 s | 1,5 s |
+| Failles ouvertes en même temps (`rift_count`) | 1 | 4 |
+| Rayon et force de la faille (`rift_blast_radius_blocks`, `rift_pull_strength`) | 5 blocs, 0,08 | 11 blocs, 0,16 |
+| Joueurs visés par le laser verrouillé (`lock_laser_targets`) | 1 | 4 |
+
+Fonctionnent de la même façon : tous les dégâts des attaques ajoutées, les tailles des météores et du piqué, les rayons du balayage, les murs, les surcharges et les Withers.
+`guardian_hit_min_damage` et `guardian_hit_max_damage` bornent en plus chaque coup du Gardien, attaques de DE comprises (0 = pas de limite).
+
+DE attaque plus vite quand on le frappe fort : la pause minimale évite qu'un joueur très équipé n'ait aucun répit.
+
+Pour essayer seul les réglages à plusieurs : `/chaosrework players 10`, puis `/chaosrework players 0` pour revenir au vrai nombre.
+
 ## Modifier les réglages
 
 - Fichier : `config/chaosrework-common.toml` (créé au premier lancement), un paramètre par ligne, avec commentaire et bornes.
   Une valeur hors bornes est remplacée par la valeur par défaut avec un avertissement dans les logs.
+- Langues : objets, alertes, commandes et menu de config sont en français et en anglais, selon la langue du jeu de chaque joueur.
+  Les commentaires du fichier sont en anglais. `shockwave_warning_text = "auto"` affiche l'alerte de l'onde dans la langue du joueur ; un autre texte est affiché tel quel.
 - En jeu : menu Mods → Chaos Guardian Rework → **Config** (écran de configuration intégré à NeoForge).
   Le mod **Configured** (MrCrayfish) affiche aussi ce fichier automatiquement s'il est installé.
 - Butin : `config/chaosrework/loot.json` (chances, objets, quantités, réserves « random_chaotic_gear » et « chaotic_module »).
@@ -94,10 +168,9 @@ ouvrez un ticket ou une pull request sur GitHub (voir la section « Artwork and 
 ## Limites connues (à vérifier en jeu)
 
 - La position du rabaissement (au-dessus du cristal du chaos central) et celle des ancres dépendent du relief de l'île : à tester avec `/chaosrework test anchor`.
-- Pendant le rabaissement, une attaque de base qui fait voler le Gardien (charge, bombardement) l'éloigne ; il revient ensuite à son point bas.
 - Les durées visées pour le combat restent à valider en jeu, grâce aux durées écrites dans les logs.
 
 ## Paramètres (valeurs par défaut)
 
 Voir `config/chaosrework-common.toml`, sections dans cet ordre :
-`general`, `crystals`, `beacons`, `multistage`, `anchors`, `stun_target`, `ground_attacks`, `flight`, `multiplayer`, `loot`, `signs`.
+`general`, `crystals`, `beacons`, `multistage`, `anchors`, `stun_target`, `ground_attacks`, `final_attacks`, `lock_laser`, `crystal_events`, `terrain`, `flight`, `multiplayer`, `loot`, `signs`.

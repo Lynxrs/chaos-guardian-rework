@@ -58,6 +58,11 @@ public final class Fight {
     public Hold hold = Hold.NONE;
     public int holdTicks;
     public Vec3 holdPoint;
+    /** Le Gardien a atteint holdPoint : la durée ne court qu'à partir de là. */
+    public boolean holdArrived;
+    public double towSpeed;
+    public int towTicks;
+    public float holdYaw;
     /** Immobilisation par les chaînes une fois le Gardien arrivé en bas (rabaissement). */
     public int pinTicks;
     public boolean pinDone;
@@ -70,8 +75,18 @@ public final class Fight {
     public final Set<UUID> flightCut = new HashSet<>();
     public final Set<String> failed = new HashSet<>();
     public int saveTimer;
+    /** Attaques ajoutées en cours (SpecialAttacks), temps avant la suivante (-1 = à tirer) et dernière lancée. */
+    public final List<SpecialAttacks.State> specials = new ArrayList<>();
+    public int specialGap = -1;
+    public SpecialAttacks.Kind lastSpecial;
 
-    public enum Hold { NONE, LOWERED, STUNNED }
+    /** Joueurs présents en ce moment, dont dépendent les attaques ; simulatedPlayers (0 = aucun) le remplace pour les tests. */
+    public int livePlayers = 1;
+    public int simulatedPlayers;
+    /** Temps depuis lequel le Gardien vole sans attaquer. */
+    public int freeTicks;
+
+    public enum Hold { NONE, LOWERED, STUNNED, DIVING, SWEEPING }
 
     /** Attaque ajoutée en cours. */
     public static final class GroundAttack {
@@ -83,9 +98,16 @@ public final class Fight {
         public int ticks;
         public double radius;
         public int activeTicks;
+        /** Nombre de joueurs au lancement, dont dépendent les dégâts. */
+        public int players = 1;
         /** Durée totale du signal (pour l'anneau qui se resserre). */
         public int total = 1;
         public final Set<UUID> hit = new HashSet<>();
+        /** Faux pour l'onde du piqué : personne n'est prévenu à l'avance, donc le vol n'est pas coupé. */
+        public boolean cutsFlight = true;
+        /** Rayon maximal de l'onde de choc et forme lumineuse affichée. */
+        public double maxRadius = Config.SHOCKWAVE_MAX_RADIUS.get();
+        public int effect;
 
         public GroundAttack(Kind kind, Stage stage, int ticks) {
             this.kind = kind;

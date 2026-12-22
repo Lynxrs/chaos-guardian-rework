@@ -34,7 +34,7 @@ public class ChaosSealItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
         Respawn.Result result = Respawn.respawn(server, player.position(), true);
-        player.displayClientMessage(Component.literal(result.message()).withStyle(result.ok() ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.RED), true);
+        player.displayClientMessage(result.message().copy().withStyle(result.ok() ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.RED), true);
         if (!result.ok()) return InteractionResultHolder.fail(stack);
         level.playSound(null, player.blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 1.5f, 0.8f);
         ChaosRework.LOGGER.info("[Chaos Guardian Rework] {} a utilisé un Sceau du Chaos", player.getName().getString());

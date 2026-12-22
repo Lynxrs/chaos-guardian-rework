@@ -7,8 +7,8 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="Chaos Guardian Rework"
-credits="Addon pour Draconic Evolution de brandon3055 (non affilié)"
-description='''Refonte du combat contre le Chaos Guardian de Draconic Evolution : cristal actif, balises, ancres, attaques au sol, butin bonus.'''
+credits="Addon for Draconic Evolution by brandon3055 (not affiliated)"
+description='''A rework of the Chaos Guardian fight from Draconic Evolution: active crystal, beacons, anchors, new attacks, scaling with the number of players and bonus loot.'''
 # Ajoute des objets : à installer sur le serveur ET chez chaque joueur.
 
 [[mixins]]
