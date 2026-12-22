@@ -6,23 +6,18 @@ Addon non officiel : Draconic Evolution est l'œuvre de brandon3055, ce projet n
 *English version: [README.md](README.md).*
 Dépendance unique : Draconic Evolution (et donc Brandon's Core et CodeChicken Lib, déjà requis par DE).
 
-## Contenu du dossier
+## Contenu du dépôt
 
-| Dossier | Contenu |
+| Élément | Contenu |
 |---|---|
-| `jar/` | Le mod compilé, prêt à installer : `chaosrework-0.2.0.jar` |
 | `addon/` | Le code source (projet Gradle) |
-| `modpack/` | Liste des 407 mods du modpack « tech » (FKMod) |
-| `libs/` | Copie locale des jars de DE, Brandon's Core et CodeChicken Lib (non versionnée ; la compilation passe par CurseMaven) |
-| `decompiled/` | Code de DE décompilé, utilisé pour l'analyse |
-| `tools/` | JDK 21 et décompilateur Vineflower |
-| `prompt_addon_chaos_guardian.md` | Le cahier des charges |
+| `.github/workflows/` | La compilation automatique par GitHub Actions |
+| `README.md`, `LISEZMOI.md` | La documentation, en anglais et en français |
 
 ## Installer et tester en solo
 
-1. Copier `jar/chaosrework-0.2.0.jar` dans le dossier `mods` de l'instance (pour FKMod : `~/.config/FKMod/instances/tech/mods`).
-   Attention : le launcher peut resynchroniser le pack et retirer un mod qu'il ne connaît pas. Si le jar disparaît, il faudra l'ajouter au pack côté FKMod.
-2. Lancer le jeu, créer ou ouvrir un monde solo (le pack se connecte sinon tout seul au serveur : désactiver « joinServer » dans FKMod si besoin).
+1. Copier `chaosrework-0.2.0.jar` (voir « Obtenir le jar avec GitHub Actions ») dans le dossier `mods` de l'instance, à côté de Draconic Evolution.
+2. Lancer le jeu, créer ou ouvrir un monde solo.
 3. Dans `logs/latest.log`, vérifier la ligne : `Accroches dans Draconic Evolution en place, addon actif`.
 4. Aller sur une île du chaos dans l'End (ou en créer une avec les commandes de DE), en survie, et commencer le combat.
 5. Commandes (op) :
@@ -55,7 +50,7 @@ Réglages : `chaos_seal_enabled`, `chaos_seal_consumed`. La barre de boss affich
 - En jeu : menu Mods → Chaos Guardian Rework → **Config** (écran de configuration intégré à NeoForge).
   Le mod **Configured** (MrCrayfish) affiche aussi ce fichier automatiquement s'il est installé.
 - Butin : `config/chaosrework/loot.json` (chances, objets, quantités, réserves « random_chaotic_gear » et « chaotic_module »).
-- Pour distribuer vos réglages avec le modpack : le pack contient **Configured Defaults** ; placez vos fichiers dans
+- Pour distribuer vos réglages avec un modpack : si le pack contient **Configured Defaults**, placez vos fichiers dans
   `configureddefaults/config/chaosrework-common.toml` et `configureddefaults/config/chaosrework/loot.json`.
   Ils seront copiés dans `config/` chez chaque joueur qui ne les a pas encore.
 
@@ -94,13 +89,13 @@ ouvrez un ticket ou une pull request sur GitHub (voir la section « Artwork and 
 - **Bug de DE** : la charge au corps à corps est annulée dès qu'elle commence (test « cible valide » inversé). L'addon le corrige (`fix_base_charge_bug`), sinon l'étourdissement ne pourrait jamais se produire.
 - Une boule de feu de base fait au plus 91 dégâts (puissance 15) : c'est la référence des dégâts des attaques ajoutées.
 - DE n'a pas de commande pour ré-invoquer le Gardien : l'addon l'ajoute (`/chaosrework respawn`, Sceau du Chaos), et les garanties de butin servent alors.
-- Pas de Retro Draconic dans le pack « tech » ; le butin de base (Dragon Heart) n'est pas touché tant que `keep_base_loot` est vrai.
+- Le butin de base (Dragon Heart) n'est pas touché tant que `keep_base_loot` est vrai.
 
 ## Limites connues (à vérifier en jeu)
 
 - La position du rabaissement (au-dessus du cristal du chaos central) et celle des ancres dépendent du relief de l'île : à tester avec `/chaosrework test anchor`.
 - Pendant le rabaissement, une attaque de base qui fait voler le Gardien (charge, bombardement) l'éloigne ; il revient ensuite à son point bas.
-- Les durées visées (section 3 du cahier des charges) restent à valider en jeu, grâce aux durées écrites dans les logs.
+- Les durées visées pour le combat restent à valider en jeu, grâce aux durées écrites dans les logs.
 
 ## Paramètres (valeurs par défaut)
 

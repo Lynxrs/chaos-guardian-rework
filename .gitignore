@@ -10,3 +10,8 @@ addon/.gradle/
 .idea/
 *.iml
 /server/
+# Outillage et fichiers personnels, hors du dépôt public
+/.mcp.json
+/mcp-minecraft/
+/modpack/
+/prompt_addon_chaos_guardian.md
