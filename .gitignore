@@ -9,3 +9,4 @@ addon/.gradle/
 .gradle/
 .idea/
 *.iml
+/server/

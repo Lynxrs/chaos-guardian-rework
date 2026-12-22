@@ -1,23 +1,24 @@
 # Chaos Guardian Rework — addon pour Draconic Evolution
 
 Addon NeoForge 1.21.1 qui refait le combat contre le Chaos Guardian de Draconic Evolution (DE), sans toucher au jar de DE.
+Addon non officiel : Draconic Evolution est l'œuvre de brandon3055, ce projet n'y est pas affilié.
 Dépendance unique : Draconic Evolution (et donc Brandon's Core et CodeChicken Lib, déjà requis par DE).
 
 ## Contenu du dossier
 
 | Dossier | Contenu |
 |---|---|
-| `jar/` | Le mod compilé, prêt à installer : `chaosrework-0.1.0.jar` |
+| `jar/` | Le mod compilé, prêt à installer : `chaosrework-0.2.0.jar` |
 | `addon/` | Le code source (projet Gradle) |
 | `modpack/` | Liste des 407 mods du modpack « tech » (FKMod) |
-| `libs/` | Jars de DE, Brandon's Core et CodeChicken Lib copiés du modpack (pour compiler) |
+| `libs/` | Copie locale des jars de DE, Brandon's Core et CodeChicken Lib (non versionnée ; la compilation passe par CurseMaven) |
 | `decompiled/` | Code de DE décompilé, utilisé pour l'analyse |
 | `tools/` | JDK 21 et décompilateur Vineflower |
 | `prompt_addon_chaos_guardian.md` | Le cahier des charges |
 
 ## Installer et tester en solo
 
-1. Copier `jar/chaosrework-0.1.0.jar` dans le dossier `mods` de l'instance (pour FKMod : `~/.config/FKMod/instances/tech/mods`).
+1. Copier `jar/chaosrework-0.2.0.jar` dans le dossier `mods` de l'instance (pour FKMod : `~/.config/FKMod/instances/tech/mods`).
    Attention : le launcher peut resynchroniser le pack et retirer un mod qu'il ne connaît pas. Si le jar disparaît, il faudra l'ajouter au pack côté FKMod.
 2. Lancer le jeu, créer ou ouvrir un monde solo (le pack se connecte sinon tout seul au serveur : désactiver « joinServer » dans FKMod si besoin).
 3. Dans `logs/latest.log`, vérifier la ligne : `Accroches dans Draconic Evolution en place, addon actif`.
@@ -25,10 +26,25 @@ Dépendance unique : Draconic Evolution (et donc Brandon's Core et CodeChicken L
 5. Commandes (op) :
    - `/chaosrework status` : état du combat (phase, cristal actif, balise, ancres, cible, chrono)
    - `/chaosrework test <laser|beacon|anchor|multistage|stun|target|shockwave|tail|breath|flight_cut|loot>` : lance une mécanique seule
+   - `/chaosrework respawn` : fait réapparaître le Gardien de l'île la plus proche s'il a été vaincu (piliers, cristaux puis Gardien ; à lancer depuis l'End, près de l'île)
    - `/chaosrework reset` : arrête les mécaniques de l'addon, le Gardien reprend son comportement de base
    - `/chaosrework reload` : recharge `loot.json` (le TOML est relu automatiquement à chaque enregistrement)
 
-Pour un serveur multijoueur, le jar doit être sur le serveur. Les joueurs n'ont pas besoin de l'installer (mod côté serveur).
+Depuis la 0.2.0, l'addon ajoute des objets : il doit être installé sur le serveur **et** chez chaque joueur (même version).
+
+## Sceau du Chaos (ré-invoquer le Gardien en survie)
+
+Clic droit avec le Sceau du Chaos dans l'End, à moins de 250 blocs d'une île dont le Gardien a été vaincu : piliers, cristaux puis Gardien réapparaissent.
+Le Sceau se fabrique avec ses trois composants. Recettes par défaut (modifiables par datapack ou KubeJS : `data/chaosrework/recipe/`) :
+
+| Objet | Recette (table de craft) |
+|---|---|
+| Cœur fêlé | Dragon Heart au centre, 4 Medium Chaos Fragments en croix, 4 lingots de draconium éveillé dans les coins |
+| Éclat d'invocation | Chaos Shard au centre, 4 Large Chaos Fragments en croix |
+| Œil du Gardien | Œil de l'Ender au centre, 4 Large Chaos Fragments en croix, 4 pépites de draconium éveillé dans les coins |
+| Sceau du Chaos | Cœur fêlé en haut, Éclat à gauche, Awakened Core au centre, Œil à droite, lingot de draconium éveillé en bas |
+
+Réglages : `chaos_seal_enabled`, `chaos_seal_consumed`. La barre de boss affiche aussi la phase du combat (`bossbar_phase_indicator`).
 
 ## Modifier les réglages
 
@@ -43,12 +59,17 @@ Pour un serveur multijoueur, le jar doit être sur le serveur. Les joueurs n'ont
 
 ## Dépôt Git
 
-Le code est versionné et poussé sur la forge (dépôt privé `Lynxrs/chaos-guardian-rework`).
-Ne sont pas versionnés : `tools/`, `decompiled/`, `libs/` (copie à la racine), `jar/`, et les dossiers `build/` et `run/` de Gradle.
+Le code est versionné sur la forge (`Lynxrs/chaos-guardian-rework`). Le dépôt ne contient aucun fichier de DE :
+les jars de DE, Brandon's Core et CodeChicken Lib sont téléchargés à la compilation depuis CurseForge via CurseMaven
+(identifiants de fichiers dans `addon/gradle.properties`).
+Ne sont pas versionnés : `tools/`, `decompiled/` (code de DE décompilé, à ne jamais publier), `libs/`, `jar/`, `server/`, et les dossiers `build/` et `run/` de Gradle.
+
+Licence de DE (« Don't Be a Jerk ») : les addons qui en dépendent sont autorisés, à condition de garder leur code visible publiquement
+et de ne pas redistribuer ni recopier le code de DE. Les textures de l'addon sont des dessins originaux.
 
 ## Obtenir le jar avec GitHub Actions
 
-1. Sur github.com : **New repository** → nom `chaosrework` → **Private** (le dépôt contient les jars de DE dans `addon/libs`, ne pas le rendre public).
+1. Sur github.com : **New repository** → nom `chaosrework` (public ou privé).
 2. Sur la page du dépôt vide : **uploading an existing file** → glisser le contenu du dépôt (`.github`, `addon`, etc.) → **Commit changes**.
 3. Onglet **Actions** → workflow « Compiler l'addon » → la compilation démarre (2 à 4 min).
 4. Cliquer sur l'exécution terminée (coche verte) → en bas, **Artifacts** → `chaosrework-jar` → télécharger le zip, il contient le `.jar`.

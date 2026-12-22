@@ -25,6 +25,9 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue PARTICLES_LONG_DISTANCE = bool("particles_force_long_distance", true, "Particules visibles de loin");
     public static final ModConfigSpec.BooleanValue CHARGE_BOSSBAR = bool("charge_bossbar_enabled", false, "Barre de boss pendant la charge d'une balise ou d'une ancre");
     public static final ModConfigSpec.BooleanValue FIX_CHARGE_BUG = bool("fix_base_charge_bug", true, "Corrige le bug de DE qui annule toujours la charge au corps à corps");
+    public static final ModConfigSpec.BooleanValue BOSSBAR_PHASE = bool("bossbar_phase_indicator", true, "Affiche la phase du combat dans le nom de la barre de boss");
+    public static final ModConfigSpec.BooleanValue SEAL_ENABLED = bool("chaos_seal_enabled", true, "Le Sceau du Chaos peut ré-invoquer le Gardien d'une île vaincue (recettes : datapack data/chaosrework/recipe)");
+    public static final ModConfigSpec.BooleanValue SEAL_CONSUMED = bool("chaos_seal_consumed", true, "Le Sceau du Chaos est consommé à l'utilisation");
     static { B.pop(); }
 
     // ---------- 4.2 Phase cristaux ----------
@@ -74,6 +77,7 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue ANCHOR_CHARGE = dbl("anchor_charge_seconds", 5, 0, 120, "Temps pour charger une ancre");
     public static final ModConfigSpec.DoubleValue ANCHOR_DECAY = dbl("anchor_charge_decay_per_second", 0.5, 0, 60, "Vitesse à laquelle la charge redescend si on sort");
     public static final ModConfigSpec.DoubleValue ANCHOR_DURATION = dbl("anchor_duration_seconds", 20, 1, 600, "Durée du rabaissement");
+    public static final ModConfigSpec.DoubleValue ANCHOR_PIN = dbl("anchor_chain_pin_seconds", 5, 0, 60, "Une fois arrivé en bas, les chaînes le bloquent ce temps-là : il ne bouge plus et n'attaque pas (compris dans la durée du rabaissement)");
     public static final ModConfigSpec.DoubleValue ANCHOR_COOLDOWN = dbl("anchor_cooldown_seconds", 45, 0, 600, "Recharge des ancres");
     public static final ModConfigSpec.DoubleValue ANCHOR_ALTITUDE = dbl("anchor_perch_altitude_blocks", 3.5, 0, 100, "Distance entre le bas de sa hitbox et le sol pendant le rabaissement");
     public static final ModConfigSpec.DoubleValue ANCHOR_MIN_SAFE = dbl("anchor_min_safe_altitude_blocks", 2, 0, 100, "Distance minimale au sol ou au cristal du chaos");
@@ -97,7 +101,8 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue GROUND_ATTACKS = bool("ground_attacks_enabled", true, "Active les attaques ajoutées du Gardien rabaissé");
     public static final ModConfigSpec.DoubleValue GROUND_GAP = dbl("ground_attack_min_gap_seconds", 3, 0, 120, "Écart minimal entre deux attaques");
     public static final ModConfigSpec.BooleanValue SHOCKWAVE = bool("shockwave_enabled", true, "Onde de choc");
-    public static final ModConfigSpec.DoubleValue SHOCKWAVE_TELEGRAPH = dbl("shockwave_telegraph_seconds", 1, 0, 20, "Signal avant l'onde");
+    public static final ModConfigSpec.DoubleValue SHOCKWAVE_TELEGRAPH = dbl("shockwave_telegraph_seconds", 1.5, 0, 20, "Signal avant l'onde (un anneau se resserre vers le Gardien)");
+    public static final ModConfigSpec.ConfigValue<String> SHOCKWAVE_WARNING_TEXT = B.comment("Message affiché au-dessus de la barre d'action pendant le signal de l'onde (vide = aucun)").define("shockwave_warning_text", "Onde de choc : saute !");
     public static final ModConfigSpec.DoubleValue SHOCKWAVE_SPEED = dbl("shockwave_ring_speed_blocks_per_second", 8, 0.5, 100, "Vitesse de l'anneau");
     public static final ModConfigSpec.DoubleValue SHOCKWAVE_MAX_RADIUS = dbl("shockwave_max_radius_blocks", 20, 1, 200, "Rayon maximal");
     public static final ModConfigSpec.DoubleValue SHOCKWAVE_WIDTH = dbl("shockwave_ring_width_blocks", 1.0, 0.1, 20, "Épaisseur de l'anneau (zone touchée au passage)");
@@ -154,6 +159,7 @@ public final class Config {
     public static final Sign ANCHOR_CHAINS_SIGN = sign("anchor_chains", "minecraft:electric_spark", "minecraft:block.chain.hit");
     public static final Sign TARGET_SIGN = sign("target_marker", "minecraft:angry_villager", "minecraft:block.note_block.bell");
     public static final Sign SHOCKWAVE_SIGN = sign("shockwave", "minecraft:explosion", "minecraft:entity.ender_dragon.growl");
+    public static final Sign SHOCKWAVE_EDGE_SIGN = sign("shockwave_edge", "minecraft:soul_fire_flame", "minecraft:entity.generic.explode");
     public static final Sign TAIL_SIGN = sign("tail", "minecraft:smoke", "minecraft:entity.wither.shoot");
     public static final Sign BREATH_SIGN = sign("breath", "minecraft:dragon_breath", "minecraft:entity.ender_dragon.shoot");
     public static final Sign FLIGHT_CUT_SIGN = sign("flight_cut", "minecraft:cloud", "minecraft:block.respawn_anchor.deplete");

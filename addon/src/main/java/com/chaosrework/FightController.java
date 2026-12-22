@@ -24,6 +24,7 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -189,6 +190,7 @@ public final class FightController {
         run(fight, "stun", () -> tickStunCheck(level, guardian, fight));
         run(fight, "hold", () -> tickHold(level, guardian, fight));
         run(fight, "flight", () -> tickFlight(level, guardian, fight));
+        run(fight, "bossbar", () -> tickBossBar(level, guardian, manager, fight));
 
         if (!fight.finalPhase) {
             run(fight, "crystals", () -> tickCrystals(level, guardian, manager, fight));
@@ -782,10 +784,11 @@ public final class FightController {
     private static void tickAnchors(ServerLevel level, DraconicGuardianEntity guardian, Fight fight, Vec3 center) {
         if (!Config.ANCHORS_ENABLED.get() && !fight.forcedAnchor) return;
         if (fight.hold == Fight.Hold.LOWERED) {
-            if (level.getGameTime() % 5 == 0) {
+            boolean pinned = fight.pinTicks > 0;
+            if (level.getGameTime() % (pinned ? 2 : 5) == 0) {
                 for (int i = 0; i < fight.anchors.size(); i++) {
                     if (i < fight.anchorCharged.length && fight.anchorCharged[i]) {
-                        Signs.line(level, Config.ANCHOR_CHAINS_SIGN, fight.anchors.get(i).add(0, 0.5, 0), guardian.position(), 2.0);
+                        Signs.line(level, Config.ANCHOR_CHAINS_SIGN, fight.anchors.get(i).add(0, 0.5, 0), guardian.position(), pinned ? 0.6 : 2.0);
                     }
                 }
             }
@@ -868,6 +871,8 @@ public final class FightController {
         fight.hold = hold;
         fight.holdPoint = point;
         fight.holdTicks = ticks;
+        fight.pinTicks = 0;
+        fight.pinDone = false;
         moveToHold(guardian, fight);
     }
 
@@ -888,11 +893,63 @@ public final class FightController {
             if (ended == Fight.Hold.LOWERED) fight.anchorCooldown = seconds(Config.ANCHOR_COOLDOWN.get());
             return;
         }
+        if (fight.hold == Fight.Hold.LOWERED) tickPin(level, guardian, fight);
         // Une attaque de base vient de finir (retour à START) : il revient à son point bas.
         if (phaseType(guardian) == PhaseType.START) moveToHold(guardian, fight);
         if (fight.hold == Fight.Hold.STUNNED && level.getGameTime() % 10 == 0) {
             Signs.burst(level, Config.FLIGHT_CUT_SIGN, guardian.position().add(0, 3, 0), 6, 1.5, 0.01);
         }
+    }
+
+    /** Arrivé à son point bas, le Gardien est bloqué par les chaînes : immobile, sans attaque, pendant anchor_chain_pin_seconds. */
+    private static void tickPin(ServerLevel level, DraconicGuardianEntity guardian, Fight fight) {
+        if (fight.pinTicks > 0) {
+            if (--fight.pinTicks == 0) {
+                Signs.play(level, Config.ANCHOR_CHAINS_SIGN, guardian.position(), 6f, 1.4f);
+                fight.attackGap = seconds(Config.GROUND_GAP.get());
+            }
+            if (phaseType(guardian) != PhaseType.HOVER) guardian.getPhaseManager().setPhase(PhaseType.HOVER);
+            guardian.setDeltaMovement(Vec3.ZERO);
+            if (level.getGameTime() % 4 == 0) Signs.burst(level, Config.ANCHOR_CHAINS_SIGN, guardian.position().add(0, 2, 0), 12, 2.5, 0.02);
+            return;
+        }
+        // Il n'entre en HOVER qu'une fois arrivé à son point bas (moveToHold).
+        if (fight.pinDone || fight.holdPoint == null || phaseType(guardian) != PhaseType.HOVER) return;
+        fight.pinDone = true;
+        fight.pinTicks = seconds(Config.ANCHOR_PIN.get());
+        if (fight.pinTicks > 0) {
+            Signs.play(level, Config.ANCHOR_CHAINS_SIGN, guardian.position(), 8f, 0.6f);
+            Signs.burst(level, Config.ANCHOR_CHAINS_SIGN, guardian.position().add(0, 2, 0), 60, 3, 0.05);
+        }
+    }
+
+    // =====================================================================
+    // Barre de boss : phase du combat
+    // =====================================================================
+
+    private static void tickBossBar(ServerLevel level, DraconicGuardianEntity guardian, GuardianFightManager manager, Fight fight) {
+        if (!Config.BOSSBAR_PHASE.get() || level.getGameTime() % 10 != 0) return;
+        Component phase;
+        if (!fight.finalPhase) {
+            phase = fight.multistageRunning
+                    ? Component.translatableWithFallback("bossbar.chaosrework.multistage", "Attaque multi-étapes").withStyle(ChatFormatting.GOLD)
+                    : Component.translatableWithFallback("bossbar.chaosrework.crystals", "Phase 1 · %s cristaux", manager.getNumAliveCrystals())
+                            .withStyle(ChatFormatting.LIGHT_PURPLE);
+        } else if (fight.hold == Fight.Hold.LOWERED && fight.pinTicks > 0) {
+            phase = Component.translatableWithFallback("bossbar.chaosrework.chained", "Enchaîné !").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+        } else if (fight.hold == Fight.Hold.LOWERED) {
+            phase = Component.translatableWithFallback("bossbar.chaosrework.lowered", "Rabaissé").withStyle(ChatFormatting.AQUA);
+        } else if (fight.hold == Fight.Hold.STUNNED) {
+            phase = Component.translatableWithFallback("bossbar.chaosrework.stunned", "Étourdi").withStyle(ChatFormatting.YELLOW);
+        } else {
+            int charged = 0;
+            for (boolean b : fight.anchorCharged) if (b) charged++;
+            phase = Component.translatableWithFallback("bossbar.chaosrework.final", "Phase 2 · ancres %s/%s", charged, Config.anchorsRequired(fight.countedPlayers))
+                    .withStyle(ChatFormatting.RED);
+        }
+        Component name = Component.empty().append(guardian.getDisplayName()).append(Component.literal(" — ").withStyle(ChatFormatting.DARK_GRAY)).append(phase);
+        var bar = ((com.chaosrework.mixin.GuardianFightManagerAccessor) (Object) manager).chaosrework$getBossInfo();
+        if (!name.equals(bar.getName())) bar.setName(name);
     }
 
     public static void releaseHold(DraconicGuardianEntity guardian, Fight fight) {
@@ -901,6 +958,8 @@ public final class FightController {
         fight.hold = Fight.Hold.NONE;
         fight.holdPoint = null;
         fight.holdTicks = 0;
+        fight.pinTicks = 0;
+        fight.pinDone = false;
         fight.attack = null;
         if (wasLowered) {
             java.util.Arrays.fill(fight.anchorCharged, false);
@@ -986,6 +1045,7 @@ public final class FightController {
             return;
         }
         if (fight.hold != Fight.Hold.LOWERED || phaseType(guardian) != PhaseType.HOVER) return;
+        if (fight.pinTicks > 0 || !fight.pinDone) return;
         if (fight.attackGap > 0) {
             fight.attackGap--;
             return;
@@ -1028,7 +1088,26 @@ public final class FightController {
         if (warn) {
             for (ServerPlayer p : arenaPlayers(level, guardian)) Signs.play(level, Config.FLIGHT_CUT_SIGN, p.position(), 1.5f, 1f);
         } else {
+            fight.attack.total = fight.attack.ticks;
             telegraphSound(level, guardian, kind);
+            if (kind == GroundAttack.Kind.shockwave) shockwaveWarning(level, guardian);
+        }
+    }
+
+    /** Message bien visible (barre d'action) aux joueurs de l'île : il faut sauter. */
+    private static void shockwaveWarning(ServerLevel level, DraconicGuardianEntity guardian) {
+        String text = Config.SHOCKWAVE_WARNING_TEXT.get();
+        if (text == null || text.isBlank()) return;
+        Component msg = Component.literal(text).withStyle(net.minecraft.ChatFormatting.RED, net.minecraft.ChatFormatting.BOLD);
+        for (ServerPlayer p : arenaPlayers(level, guardian)) p.displayClientMessage(msg, true);
+    }
+
+    /** Anneau posé sur le relief (hauteur du sol calculée à chaque point). */
+    private static void groundRing(ServerLevel level, Config.Sign sign, Vec3 center, double radius, int points, double lift) {
+        for (int i = 0; i < points; i++) {
+            double angle = Math.PI * 2 * i / points;
+            double x = center.x + Math.cos(angle) * radius, z = center.z + Math.sin(angle) * radius;
+            Signs.burst(level, sign, new Vec3(x, surface(level, x, z) + lift, z), 1, 0, 0);
         }
     }
 
@@ -1065,7 +1144,9 @@ public final class FightController {
                 if (--a.ticks <= 0) {
                     a.stage = GroundAttack.Stage.TELEGRAPH;
                     a.ticks = telegraphTicks(a.kind);
+                    a.total = a.ticks;
                     telegraphSound(level, guardian, a.kind);
+                    if (a.kind == GroundAttack.Kind.shockwave) shockwaveWarning(level, guardian);
                 }
             }
             case TELEGRAPH -> {
@@ -1075,6 +1156,7 @@ public final class FightController {
                     a.stage = GroundAttack.Stage.ACTIVE;
                     a.activeTicks = 0;
                     a.radius = 0;
+                    if (a.kind == GroundAttack.Kind.shockwave) Signs.play(level, Config.SHOCKWAVE_EDGE_SIGN, guardian.position(), 6f, 0.7f);
                 }
             }
             case ACTIVE -> {
@@ -1089,12 +1171,14 @@ public final class FightController {
     }
 
     private static void telegraph(ServerLevel level, DraconicGuardianEntity guardian, GroundAttack a) {
-        if (level.getGameTime() % 3 != 0) return;
+        if (level.getGameTime() % (a.kind == GroundAttack.Kind.shockwave ? 2 : 3) != 0) return;
         Vec3 pos = guardian.position();
         switch (a.kind) {
             case shockwave -> {
-                double ground = surface(level, pos.x, pos.z) + 0.2;
-                Signs.ring(level, Config.SHOCKWAVE_SIGN, new Vec3(pos.x, ground, pos.z), 4, 16);
+                double max = Config.SHOCKWAVE_MAX_RADIUS.get();
+                double r = Math.max(1.5, max * a.ticks / Math.max(1.0, a.total));
+                groundRing(level, Config.SHOCKWAVE_EDGE_SIGN, pos, r, Mth.clamp((int) (r * 5), 16, 140), 0.15);
+                groundRing(level, Config.SHOCKWAVE_EDGE_SIGN, pos, max, Mth.clamp((int) (max * 3), 16, 120), 0.15);
             }
             case tail -> {
                 Vec3 back = forward(guardian).scale(-1);
@@ -1123,19 +1207,21 @@ public final class FightController {
         Vec3 pos = guardian.position();
         switch (a.kind) {
             case shockwave -> {
+                double previous = a.radius;
                 a.radius += Config.SHOCKWAVE_SPEED.get() / 20.0;
-                double ground = surface(level, pos.x, pos.z);
                 double width = Config.SHOCKWAVE_WIDTH.get();
                 for (ServerPlayer p : arenaPlayers(level, guardian)) {
                     double dx = p.getX() - pos.x, dz = p.getZ() - pos.z;
                     double d = Math.sqrt(dx * dx + dz * dz);
-                    if (p.onGround() && d <= a.radius && d >= a.radius - width && Math.abs(p.getY() - ground) <= 3 && a.hit.add(p.getUUID())) {
+                    // Au sol (sur le relief, pas sous un toit) et l'anneau passe sur lui ce tick-ci.
+                    boolean onSurface = p.onGround() && p.getY() >= surface(level, p.getX(), p.getZ()) - 1.5;
+                    if (onSurface && d <= a.radius && d >= previous - width && a.hit.add(p.getUUID())) {
                         p.hurt(source, (float) (fireballDamage() * Config.SHOCKWAVE_DAMAGE.get()));
                     }
                 }
+                groundRing(level, Config.SHOCKWAVE_EDGE_SIGN, pos, a.radius, Mth.clamp((int) (a.radius * 6), 16, 160), 0.15);
                 if (a.activeTicks % 2 == 0) {
-                    int points = Mth.clamp((int) (a.radius * 4), 8, 96);
-                    Signs.ring(level, Config.SHOCKWAVE_SIGN, new Vec3(pos.x, ground + 0.3, pos.z), a.radius, points);
+                    groundRing(level, Config.SHOCKWAVE_SIGN, pos, a.radius, Mth.clamp((int) (a.radius * 1.5), 8, 48), 0.6);
                 }
                 return a.radius >= Config.SHOCKWAVE_MAX_RADIUS.get();
             }

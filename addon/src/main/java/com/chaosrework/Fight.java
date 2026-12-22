@@ -58,6 +58,9 @@ public final class Fight {
     public Hold hold = Hold.NONE;
     public int holdTicks;
     public Vec3 holdPoint;
+    /** Immobilisation par les chaînes une fois le Gardien arrivé en bas (rabaissement). */
+    public int pinTicks;
+    public boolean pinDone;
     public int targetTimer;
     public int chargeTicks;
     public boolean chargeHit;
@@ -80,6 +83,8 @@ public final class Fight {
         public int ticks;
         public double radius;
         public int activeTicks;
+        /** Durée totale du signal (pour l'anneau qui se resserre). */
+        public int total = 1;
         public final Set<UUID> hit = new HashSet<>();
 
         public GroundAttack(Kind kind, Stage stage, int ticks) {

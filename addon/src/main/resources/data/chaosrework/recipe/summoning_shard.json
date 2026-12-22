@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "LSL",
+    " L "
+  ],
+  "key": {
+    "L": {
+      "item": "draconicevolution:large_chaos_frag"
+    },
+    "S": {
+      "item": "draconicevolution:chaos_shard"
+    }
+  },
+  "result": {
+    "id": "chaosrework:summoning_shard",
+    "count": 1
+  }
+}

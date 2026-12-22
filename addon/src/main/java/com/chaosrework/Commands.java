@@ -27,6 +27,7 @@ public final class Commands {
                 .then(net.minecraft.commands.Commands.literal("reload").executes(Commands::reload))
                 .then(net.minecraft.commands.Commands.literal("status").executes(Commands::status))
                 .then(net.minecraft.commands.Commands.literal("reset").executes(Commands::reset))
+                .then(net.minecraft.commands.Commands.literal("respawn").executes(Commands::respawn))
                 .then(net.minecraft.commands.Commands.literal("test")
                         .then(net.minecraft.commands.Commands.argument("name", StringArgumentType.word())
                                 .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(TESTS, builder))
@@ -64,6 +65,14 @@ public final class Commands {
         FightController.reset(g);
         reply(ctx, "Mécaniques de l'addon arrêtées, le Gardien reprend son comportement de base.");
         return 1;
+    }
+
+    /** Fait réapparaître le Gardien de l'île la plus proche (s'il a été vaincu), sans attendre. */
+    private static int respawn(CommandContext<CommandSourceStack> ctx) {
+        Respawn.Result result = Respawn.respawn(ctx.getSource().getLevel(), ctx.getSource().getPosition(), true);
+        if (result.ok()) reply(ctx, result.message());
+        else ctx.getSource().sendFailure(Component.literal(result.message()));
+        return result.ok() ? 1 : 0;
     }
 
     private static int test(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

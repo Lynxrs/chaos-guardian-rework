@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " H ",
+    "SCE",
+    " I "
+  ],
+  "key": {
+    "H": {
+      "item": "chaosrework:cracked_heart"
+    },
+    "S": {
+      "item": "chaosrework:summoning_shard"
+    },
+    "E": {
+      "item": "chaosrework:guardian_eye"
+    },
+    "C": {
+      "item": "draconicevolution:awakened_core"
+    },
+    "I": {
+      "item": "draconicevolution:awakened_draconium_ingot"
+    }
+  },
+  "result": {
+    "id": "chaosrework:chaos_seal",
+    "count": 1
+  }
+}

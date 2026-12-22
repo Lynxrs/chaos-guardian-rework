@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IMI",
+    "MHM",
+    "IMI"
+  ],
+  "key": {
+    "I": {
+      "item": "draconicevolution:awakened_draconium_ingot"
+    },
+    "M": {
+      "item": "draconicevolution:medium_chaos_frag"
+    },
+    "H": {
+      "item": "draconicevolution:dragon_heart"
+    }
+  },
+  "result": {
+    "id": "chaosrework:cracked_heart",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NLN",
+    "LEL",
+    "NLN"
+  ],
+  "key": {
+    "N": {
+      "item": "draconicevolution:awakened_draconium_nugget"
+    },
+    "L": {
+      "item": "draconicevolution:large_chaos_frag"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    }
+  },
+  "result": {
+    "id": "chaosrework:guardian_eye",
+    "count": 1
+  }
+}

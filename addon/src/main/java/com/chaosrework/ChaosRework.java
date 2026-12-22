@@ -19,7 +19,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 
-/** Point d'entrée de l'addon. Toute la logique tourne côté serveur. */
+/** Point d'entrée de l'addon. La logique du combat tourne côté serveur ; les objets existent des deux côtés. */
 @Mod(ChaosRework.MODID)
 public final class ChaosRework {
     public static final String MODID = "chaosrework";
@@ -30,6 +30,7 @@ public final class ChaosRework {
 
     public ChaosRework(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        ModItems.register(modBus);
         modBus.addListener(ModConfigEvent.Loading.class, e -> onConfigChanged());
         modBus.addListener(ModConfigEvent.Reloading.class, e -> onConfigChanged());
 
