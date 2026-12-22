@@ -2,6 +2,8 @@
 
 Addon NeoForge 1.21.1 qui refait le combat contre le Chaos Guardian de Draconic Evolution (DE), sans toucher au jar de DE.
 Addon non officiel : Draconic Evolution est l'œuvre de brandon3055, ce projet n'y est pas affilié.
+
+*English version: [README.md](README.md).*
 Dépendance unique : Draconic Evolution (et donc Brandon's Core et CodeChicken Lib, déjà requis par DE).
 
 ## Contenu du dossier
@@ -66,16 +68,21 @@ les jars de DE, Brandon's Core et CodeChicken Lib sont téléchargés à la comp
 Ne sont pas versionnés : `tools/`, `decompiled/` (code de DE décompilé, à ne jamais publier), `libs/`, `jar/`, `server/`, et les dossiers `build/` et `run/` de Gradle.
 
 Licence de DE (« Don't Be a Jerk ») : les addons qui en dépendent sont autorisés, à condition de garder leur code visible publiquement
-et de ne pas redistribuer ni recopier le code de DE. Les textures de l'addon sont des dessins originaux.
+et de ne pas redistribuer ni recopier le code de DE. Les textures de l'addon ne reprennent rien de DE ni de Minecraft.
 
 ## Obtenir le jar avec GitHub Actions
 
-1. Sur github.com : **New repository** → nom `chaosrework` (public ou privé).
-2. Sur la page du dépôt vide : **uploading an existing file** → glisser le contenu du dépôt (`.github`, `addon`, etc.) → **Commit changes**.
-3. Onglet **Actions** → workflow « Compiler l'addon » → la compilation démarre (2 à 4 min).
-4. Cliquer sur l'exécution terminée (coche verte) → en bas, **Artifacts** → `chaosrework-jar` → télécharger le zip, il contient le `.jar`.
+Chaque push sur https://github.com/Lynxrs/chaos-guardian-rework est compilé automatiquement :
+onglet **Actions** → l'exécution terminée (coche verte) → en bas, **Artifacts** → `chaosrework-jar` → le zip contient le `.jar`.
 
 Compilation locale (déjà faite) : dans `addon/`, `JAVA_HOME=../tools/jdk-21… ./gradlew build` → `addon/build/libs/`.
+
+## Graphismes et sons
+
+Les textures actuelles des objets (Sceau du Chaos, Cœur fêlé, Éclat d'invocation, Œil du Gardien) ont été générées avec l'aide d'une IA,
+en attendant mieux ; les particules et sons du combat sont ceux de Minecraft (réglables dans la config).
+Toute contribution de graphismes ou de sound design est la bienvenue, pour rendre l'addon plus original et plus humain :
+ouvrez un ticket ou une pull request sur GitHub (voir la section « Artwork and assets » du [README](README.md)).
 
 ## Ce que l'analyse du code de DE 3.1.4.633 a montré
 
@@ -86,7 +93,7 @@ Compilation locale (déjà faite) : dans `addon/`, `JAVA_HOME=../tools/jdk-21…
 - Cible : DE choisit un joueur au hasard à chaque attaque.
 - **Bug de DE** : la charge au corps à corps est annulée dès qu'elle commence (test « cible valide » inversé). L'addon le corrige (`fix_base_charge_bug`), sinon l'étourdissement ne pourrait jamais se produire.
 - Une boule de feu de base fait au plus 91 dégâts (puissance 15) : c'est la référence des dégâts des attaques ajoutées.
-- Le Gardien peut être ré-invoqué (commande de DE), donc les garanties de butin servent.
+- DE n'a pas de commande pour ré-invoquer le Gardien : l'addon l'ajoute (`/chaosrework respawn`, Sceau du Chaos), et les garanties de butin servent alors.
 - Pas de Retro Draconic dans le pack « tech » ; le butin de base (Dragon Heart) n'est pas touché tant que `keep_base_loot` est vrai.
 
 ## Limites connues (à vérifier en jeu)
