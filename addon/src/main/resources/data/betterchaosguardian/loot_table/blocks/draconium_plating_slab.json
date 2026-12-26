@@ -1,0 +1,36 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "betterchaosguardian:draconium_plating_slab",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": 2,
+       "add": false,
+       "conditions": [
+        {
+         "condition": "minecraft:block_state_property",
+         "block": "betterchaosguardian:draconium_plating_slab",
+         "properties": {
+          "type": "double"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "conditions": [
+    {
+     "condition": "minecraft:survives_explosion"
+    }
+   ]
+  }
+ ],
+ "random_sequence": "betterchaosguardian:blocks/draconium_plating_slab"
+}

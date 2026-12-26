@@ -38,6 +38,8 @@ public final class Fight {
     public boolean multistagePending;
     public int extraFireballPercent;
     public int anchorCooldown;
+    /** Phase pour laquelle les ruines sont dressées : 0 aucune, 1 cristaux, 2 vol, 3 enchaîné. Puis ticks avant leur sortie, et depuis. */
+    public int ruinsPhase, ruinsDelay, ruinsRising;
     public final Map<UUID, Double> damage = new HashMap<>();
     public final Set<UUID> chargers = new HashSet<>();
     public final Set<UUID> withers = new HashSet<>();
@@ -70,8 +72,47 @@ public final class Fight {
     public int chargeTicks;
     public boolean chargeHit;
     public int stunCheck;
+    /** Charge en vol : ticks écoulés, direction (nulle pendant l'élan), vitesse, et plus courte distance atteinte. */
+    public int dashTicks;
+    public Vec3 dash;
+    public double dashSpeed, dashLow;
+    public Vec3 dashFrom;
+    /** Fer du Gardien où se referme la chaîne de chaque ancre. */
+    public int[] shackles = new int[0];
+    /** Orientation dans laquelle il s'étale, sonné. */
+    public float fallYaw;
+    /** Toutes les tours sont chargées et leurs cristaux comptés ; instant où l'attente a commencé (millisecondes). */
+    public boolean counted;
+    public long waiting;
+    /** Apparition en cours, ticks depuis son début, et vers où il regardait en commençant (radians). */
+    public Opening.Scene scene;
+    public int awaken;
+    public double heading;
+    /** Il dort depuis une fuite : l'île est-elle remise à neuf, et l'a-t-on frappé ? */
+    public boolean asleep, renewed, roused;
+    /** Grand laser : ticks depuis son début, force et surcharge déjà affichées. */
+    public int laserTicks;
+    public double laserPower, laserOver;
     public GroundAttack attack;
     public int attackGap;
+    /** Attaque au sol demandée par une commande : elle part dès qu'il est posé, après quelques ticks. */
+    public GroundAttack.Kind queued;
+    public int queuedWait;
+    /** Dernier vol vers le centre, une fois à bout de vie. */
+    public int homeTicks;
+    LastRun home;
+    /** Fin du tick d'avant : place, orientation, déplacement et rotation de ce tick-là. Vol libre : les mêmes, lissés. */
+    public Vec3 seen, velocity = Vec3.ZERO, glide = Vec3.ZERO;
+    public float seenYaw, turning;
+    /** Vitesse avec laquelle il est tiré vers son point. */
+    public Vec3 towVelocity = Vec3.ZERO;
+    /** Montée en cours au-dessus de l'arène (blocs par tick) : elle change peu d'un tick à l'autre. */
+    public double lift, force;
+    /** Charge : ticks depuis qu'il a dépassé sa proie, vitesse de remontée, et place mesurée de sa gueule (plus bas, plus loin devant). */
+    public int dashOut, dashSide = 1;
+    public double dashPace, dashRise, dashDrop, dashReach;
+    /** Le corps joue une attaque de Draconic Evolution, et sa charge est finie. */
+    public boolean phaseGesture, charged;
     public final Set<UUID> flightCut = new HashSet<>();
     public final Set<String> failed = new HashSet<>();
     public int saveTimer;
@@ -86,11 +127,11 @@ public final class Fight {
     /** Temps depuis lequel le Gardien vole sans attaquer. */
     public int freeTicks;
 
-    public enum Hold { NONE, LOWERED, STUNNED, DIVING, SWEEPING }
+    public enum Hold { NONE, LOWERED, STUNNED, DIVING, SWEEPING, AWAKENING }
 
     /** Attaque ajoutée en cours. */
     public static final class GroundAttack {
-        public enum Kind { shockwave, tail, breath, flight_cut }
+        public enum Kind { shockwave, tail, breath, flight_cut, rush, pounce }
         public enum Stage { WARN, TELEGRAPH, ACTIVE }
 
         public final Kind kind;
@@ -98,6 +139,21 @@ public final class Fight {
         public int ticks;
         public double radius;
         public int activeTicks;
+        /** Charge au sol : direction, longueur du couloir, chemin fait, vitesse, et tick où commence le dérapage (0 : pas encore). */
+        public double heading, length, run, speed, startYaw;
+        public int skid;
+        /** Charges encore à enchaîner, joueur pris dans la gueule et depuis combien de ticks. */
+        public int chain;
+        public UUID grabbed;
+        public int toss = -1;
+        /** Bond : joueur attrapé en plein vol. */
+        public UUID caught;
+        /** Bond : départ, point visé et point de chute. */
+        public Vec3 from, aim, land;
+        /** Bond demandé par une commande : il part même si le joueur est au sol ou trop loin. */
+        public boolean forced;
+        /** Côté d'où part la queue, ou vers lequel il dérape. */
+        public int side = 1;
         /** Nombre de joueurs au lancement, dont dépendent les dégâts. */
         public int players = 1;
         /** Durée totale du signal (pour l'anneau qui se resserre). */
@@ -135,6 +191,8 @@ public final class Fight {
         multistagePending = tag.getBoolean("multistagePending");
         extraFireballPercent = tag.getInt("extraFireballs");
         anchorCooldown = tag.getInt("anchorCooldown");
+        ruinsPhase = tag.getInt("ruinsPhase");
+        ruinsDelay = tag.getInt("ruinsDelay");
         target = tag.hasUUID("target") ? tag.getUUID("target") : null;
         lastTarget = tag.hasUUID("lastTarget") ? tag.getUUID("lastTarget") : null;
         damage.clear();
@@ -169,6 +227,9 @@ public final class Fight {
         tag.putBoolean("multistagePending", multistagePending || multistageRunning);
         tag.putInt("extraFireballs", extraFireballPercent);
         tag.putInt("anchorCooldown", anchorCooldown);
+        tag.putInt("ruinsPhase", ruinsPhase);
+        // Coupé pendant la sortie du sol : on recommence un tirage au retour plutôt que de laisser des ruines à moitié sorties.
+        tag.putInt("ruinsDelay", ruinsRising > 0 ? 20 : ruinsDelay);
         if (target != null) tag.putUUID("target", target);
         if (lastTarget != null) tag.putUUID("lastTarget", lastTarget);
         CompoundTag dmg = new CompoundTag();

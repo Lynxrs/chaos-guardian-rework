@@ -1,0 +1,51 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "betterchaosguardian:block/infected_end_stone"
+   },
+   {
+    "model": "betterchaosguardian:block/infected_end_stone",
+    "y": 90
+   },
+   {
+    "model": "betterchaosguardian:block/infected_end_stone",
+    "y": 180
+   },
+   {
+    "model": "betterchaosguardian:block/infected_end_stone",
+    "y": 270
+   },
+   {
+    "model": "betterchaosguardian:block/infected_end_stone_1"
+   },
+   {
+    "model": "betterchaosguardian:block/infected_end_stone_1",
+    "y": 90
+   },
+   {
+    "model": "betterchaosguardian:block/infected_end_stone_1",
+    "y": 180
+   },
+   {
+    "model": "betterchaosguardian:block/infected_end_stone_1",
+    "y": 270
+   },
+   {
+    "model": "betterchaosguardian:block/infected_end_stone_2"
+   },
+   {
+    "model": "betterchaosguardian:block/infected_end_stone_2",
+    "y": 90
+   },
+   {
+    "model": "betterchaosguardian:block/infected_end_stone_2",
+    "y": 180
+   },
+   {
+    "model": "betterchaosguardian:block/infected_end_stone_2",
+    "y": 270
+   }
+  ]
+ }
+}

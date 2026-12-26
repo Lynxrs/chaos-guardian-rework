@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "betterchaosguardian:awakened_plating"
+ },
+ "result": {
+  "id": "betterchaosguardian:awakened_plating_slab",
+  "count": 2
+ }
+}

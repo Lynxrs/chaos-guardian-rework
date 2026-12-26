@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  " p ",
+  "prp",
+  " p "
+ ],
+ "key": {
+  "p": {
+   "item": "betterchaosguardian:draconium_plating"
+  },
+  "r": {
+   "item": "minecraft:redstone_block"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:energy_panel",
+  "count": 4
+ }
+}

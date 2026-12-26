@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_bottom_right",
+  "textures": {
+    "bottom": "minecraft:block/dark_oak_door_bottom_ct_drac",
+    "top": "minecraft:block/dark_oak_door_top_ct_drac"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " H ",
+    "SCE",
+    " I "
+  ],
+  "key": {
+    "H": {
+      "item": "betterchaosguardian:cracked_heart"
+    },
+    "S": {
+      "item": "betterchaosguardian:summoning_shard"
+    },
+    "E": {
+      "item": "betterchaosguardian:guardian_eye"
+    },
+    "C": {
+      "item": "draconicevolution:awakened_core"
+    },
+    "I": {
+      "item": "draconicevolution:awakened_draconium_ingot"
+    }
+  },
+  "result": {
+    "id": "betterchaosguardian:chaos_seal",
+    "count": 1
+  }
+}

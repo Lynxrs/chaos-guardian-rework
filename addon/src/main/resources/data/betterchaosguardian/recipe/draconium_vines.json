@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "ingredients": [
+  {
+   "item": "betterchaosguardian:draconium_moss"
+  },
+  {
+   "item": "minecraft:vine"
+  }
+ ],
+ "result": {
+  "id": "betterchaosguardian:draconium_vines",
+  "count": 4
+ }
+}

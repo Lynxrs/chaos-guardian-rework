@@ -1,0 +1,15 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:entity/signs/dark_oak",
+        "minecraft:entity/signs/hanging/dark_oak"
+      ],
+      "palette_key": "betterchaosguardian:palettes/dark_oak_planks",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/dark_oak_planks_drac"
+      }
+    }
+  ]
+}

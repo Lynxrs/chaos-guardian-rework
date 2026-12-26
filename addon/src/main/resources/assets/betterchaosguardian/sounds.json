@@ -1,0 +1,41 @@
+{
+  "guardian.roar": {
+    "subtitle": "subtitles.betterchaosguardian.guardian.roar",
+    "sounds": [
+      {
+        "name": "betterchaosguardian:guardian/roar1",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "betterchaosguardian:guardian/roar2",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "betterchaosguardian:guardian/roar3",
+        "attenuation_distance": 144
+      }
+    ]
+  },
+  "guardian.flap": {
+    "subtitle": "subtitles.betterchaosguardian.guardian.flap",
+    "sounds": [
+      {
+        "name": "betterchaosguardian:guardian/flap1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "betterchaosguardian:guardian/flap2",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "guardian.hurt": {
+    "subtitle": "subtitles.betterchaosguardian.guardian.hurt",
+    "sounds": [
+      {
+        "name": "betterchaosguardian:guardian/hurt1",
+        "attenuation_distance": 80
+      }
+    ]
+  }
+}

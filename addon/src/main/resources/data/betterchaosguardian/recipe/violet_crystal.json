@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###",
+  "#o#",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "minecraft:amethyst_block"
+  },
+  "o": {
+   "item": "draconicevolution:draconium_dust"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:violet_crystal",
+  "count": 8
+ }
+}

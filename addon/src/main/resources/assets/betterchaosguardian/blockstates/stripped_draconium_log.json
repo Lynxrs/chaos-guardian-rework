@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "betterchaosguardian:block/stripped_draconium_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "betterchaosguardian:block/stripped_draconium_log"
+    },
+    "axis=z": {
+      "model": "betterchaosguardian:block/stripped_draconium_log_horizontal",
+      "x": 90
+    }
+  }
+}

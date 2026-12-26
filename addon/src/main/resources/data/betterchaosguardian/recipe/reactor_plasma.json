@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###",
+  "#o#",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "betterchaosguardian:orange_crystal"
+  },
+  "o": {
+   "item": "minecraft:magma_block"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:reactor_plasma",
+  "count": 8
+ }
+}

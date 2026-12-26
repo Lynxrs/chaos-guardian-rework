@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "betterchaosguardian:block/chaos_shard"
+   },
+   {
+    "model": "betterchaosguardian:block/chaos_shard_1"
+   }
+  ]
+ }
+}

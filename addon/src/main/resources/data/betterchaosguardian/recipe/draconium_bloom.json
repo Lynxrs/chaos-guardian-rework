@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "ingredients": [
+  {
+   "item": "betterchaosguardian:draconium_moss"
+  },
+  {
+   "item": "minecraft:glow_berries"
+  }
+ ],
+ "result": {
+  "id": "betterchaosguardian:draconium_bloom",
+  "count": 4
+ }
+}

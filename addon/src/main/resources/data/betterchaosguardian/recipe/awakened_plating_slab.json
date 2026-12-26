@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "betterchaosguardian:awakened_plating"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:awakened_plating_slab",
+  "count": 6
+ }
+}

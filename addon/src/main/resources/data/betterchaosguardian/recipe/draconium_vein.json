@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###",
+  "#o#",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "minecraft:crying_obsidian"
+  },
+  "o": {
+   "item": "minecraft:amethyst_shard"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:draconium_vein",
+  "count": 8
+ }
+}

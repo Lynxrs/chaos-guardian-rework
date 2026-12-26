@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "betterchaosguardian:draconium_plating"
+ },
+ "result": {
+  "id": "betterchaosguardian:draconium_plating_wall",
+  "count": 1
+ }
+}

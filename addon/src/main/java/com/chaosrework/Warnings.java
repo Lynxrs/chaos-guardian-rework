@@ -10,7 +10,7 @@ public final class Warnings {
     private Warnings() {}
 
     public static synchronized void once(String key, String message) {
-        if (SEEN.add(key)) ChaosRework.LOGGER.warn("[Chaos Guardian Rework] {}", message);
+        if (SEEN.add(key)) ChaosRework.LOGGER.warn("[Better Chaos Guardian] {}", message);
     }
 
     public static synchronized void reset() {

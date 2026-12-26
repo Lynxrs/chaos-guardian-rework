@@ -8,7 +8,7 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sceau du Chaos (ré-invocation du Gardien en survie) et ses trois composants. Recettes : data/chaosrework/recipe. */
+/** Sceau du Chaos (ré-invocation du Gardien en survie) et ses trois composants. Recettes : data/betterchaosguardian/recipe. */
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ChaosRework.MODID);
 
@@ -24,13 +24,14 @@ public final class ModItems {
     private ModItems() {}
 
     public static void register(IEventBus modBus) {
+        Legacy.alias(ITEMS, "chaosrework");
         ITEMS.register(modBus);
         modBus.addListener(BuildCreativeModeTabContentsEvent.class, e -> {
-            if (e.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            if (e.getTabKey().location().getPath().equals("ingredients")) {
                 e.accept(CRACKED_HEART);
                 e.accept(SUMMONING_SHARD);
                 e.accept(GUARDIAN_EYE);
-            } else if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            } else if (e.getTabKey().location().getPath().equals("tools_and_utilities")) {
                 e.accept(CHAOS_SEAL);
             }
         });

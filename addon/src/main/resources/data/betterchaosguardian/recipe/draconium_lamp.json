@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###",
+  "#o#",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "minecraft:amethyst_shard"
+  },
+  "o": {
+   "item": "minecraft:glowstone"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:draconium_lamp",
+  "count": 4
+ }
+}

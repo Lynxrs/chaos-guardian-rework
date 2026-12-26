@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "betterchaosguardian:draconium_logs"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "betterchaosguardian:draconium_planks"
+  }
+}

@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "ingredients": [
+  {
+   "item": "betterchaosguardian:orange_crystal_spikes"
+  },
+  {
+   "item": "betterchaosguardian:orange_crystal_spikes"
+  },
+  {
+   "item": "betterchaosguardian:orange_crystal_spikes"
+  },
+  {
+   "item": "betterchaosguardian:orange_crystal_spikes"
+  },
+  {
+   "item": "minecraft:blaze_powder"
+  }
+ ],
+ "result": {
+  "id": "betterchaosguardian:plasma_spikes",
+  "count": 4
+ }
+}

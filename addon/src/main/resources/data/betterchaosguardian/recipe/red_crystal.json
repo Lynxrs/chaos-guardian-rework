@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###",
+  "#o#",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "minecraft:amethyst_block"
+  },
+  "o": {
+   "item": "minecraft:red_dye"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:red_crystal",
+  "count": 8
+ }
+}

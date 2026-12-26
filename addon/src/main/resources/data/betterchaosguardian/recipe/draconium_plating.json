@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###",
+  "#o#",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "minecraft:polished_deepslate"
+  },
+  "o": {
+   "item": "draconicevolution:draconium_dust"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:draconium_plating",
+  "count": 8
+ }
+}

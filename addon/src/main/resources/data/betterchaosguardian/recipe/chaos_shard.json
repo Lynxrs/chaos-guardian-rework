@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###",
+  "#o#",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "minecraft:crying_obsidian"
+  },
+  "o": {
+   "item": "draconicevolution:draconium_dust"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:chaos_shard",
+  "count": 8
+ }
+}

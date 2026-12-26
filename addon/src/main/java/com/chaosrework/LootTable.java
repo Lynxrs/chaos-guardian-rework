@@ -26,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.loading.FMLPaths;
 
 /**
- * Butin bonus, lu dans config/chaosrework/loot.json (créé avec les valeurs par défaut s'il n'existe pas).
+ * Butin bonus, lu dans config/betterchaosguardian/loot.json (créé avec les valeurs par défaut s'il n'existe pas).
  * Une entrée est soit un objet {"item", "count", "weight"}, soit un tirage dans une réserve {"pool", "count", "weight"}.
  */
 public final class LootTable {
@@ -40,11 +40,12 @@ public final class LootTable {
     private static final Map<Duration, EnumMap<Rarity, Double>> CHANCES = new EnumMap<>(Duration.class);
     private static final Map<Rarity, List<Entry>> RARITIES = new EnumMap<>(Rarity.class);
     private static final Map<String, List<Entry>> POOLS = new HashMap<>();
+    private static List<Entry> guaranteed = List.of();
 
     private LootTable() {}
 
     public static Path file() {
-        return FMLPaths.CONFIGDIR.get().resolve("chaosrework").resolve("loot.json");
+        return FMLPaths.CONFIGDIR.get().resolve("betterchaosguardian").resolve("loot.json");
     }
 
     /** Charge loot.json ; renvoie un message à afficher (erreurs comprises). */
@@ -62,11 +63,11 @@ public final class LootTable {
                 root = JsonParser.parseReader(r).getAsJsonObject();
             }
             parse(root);
-            return Component.translatable("commands.chaosrework.loot.loaded");
+            return Component.translatable("commands.betterchaosguardian.loot.loaded");
         } catch (Exception e) {
-            ChaosRework.LOGGER.error("[Chaos Guardian Rework] loot.json illisible, valeurs par défaut utilisées", e);
+            ChaosRework.LOGGER.error("[Better Chaos Guardian] loot.json illisible, valeurs par défaut utilisées", e);
             parse(defaults());
-            return Component.translatable("commands.chaosrework.loot.unreadable", String.valueOf(e.getMessage()));
+            return Component.translatable("commands.betterchaosguardian.loot.unreadable", String.valueOf(e.getMessage()));
         }
     }
 
@@ -90,6 +91,8 @@ public final class LootTable {
             }
             CHANCES.put(d, map);
         }
+        // Absent d'un fichier plus ancien ou retiré exprès : rien de garanti.
+        guaranteed = root.has("guaranteed") ? entries(root.getAsJsonArray("guaranteed"), "garanti") : List.of();
         JsonObject rarities = root.has("rarities") ? root.getAsJsonObject("rarities") : defaults.getAsJsonObject("rarities");
         for (Rarity r : Rarity.values()) {
             JsonArray arr = rarities.has(r.name()) ? rarities.getAsJsonArray(r.name()) : new JsonArray();
@@ -141,6 +144,16 @@ public final class LootTable {
         return Rarity.legendary;
     }
 
+    /** Ce que chaque participant reçoit à coup sûr, en plus de ses tirages. */
+    public static synchronized List<ItemStack> rollGuaranteed(RandomSource random) {
+        List<ItemStack> items = new ArrayList<>();
+        for (Entry e : guaranteed) {
+            ItemStack stack = rollFrom(List.of(e), random, 1, 0);
+            if (!stack.isEmpty()) items.add(stack);
+        }
+        return items;
+    }
+
     /** Tire un objet de la rareté donnée ; vide si la rareté n'a aucun objet valide. */
     public static synchronized ItemStack rollItem(Rarity rarity, RandomSource random) {
         return rollFrom(RARITIES.getOrDefault(rarity, List.of()), random, 1, 0);
@@ -170,30 +183,32 @@ public final class LootTable {
 
     private static JsonObject defaults() {
         JsonObject root = new JsonObject();
-        root.addProperty("_comment", "Chaos Guardian Rework bonus loot. Chances in %, shares in % within each rarity. Reload with: /chaosrework reload");
+        root.addProperty("_comment", "Better Chaos Guardian bonus loot. Chances in %, shares in % within each rarity. “guaranteed” is given to every participant on top of the rolls. Reload with: /bcg reload");
         JsonObject chances = new JsonObject();
         chances.add("long_fight", chances(45, 33, 17, 5));
         chances.add("medium_fight", chances(32, 35, 23, 10));
         chances.add("short_fight", chances(20, 34, 30, 16));
         root.add("rarity_chances", chances);
 
+        root.add("guaranteed", array(item("draconicevolution:awakened_draconium_ingot", 16, 1)));
+
         JsonObject rarities = new JsonObject();
         rarities.add("common", array(
-                item("draconicevolution:draconium_ingot", 16, 40),
-                item("draconicevolution:draconium_dust", 32, 30),
-                item("draconicevolution:draconium_core", 4, 30)));
+                item("draconicevolution:awakened_draconium_ingot", 16, 40),
+                item("draconicevolution:dragon_heart", 1, 30),
+                item("draconicevolution:awakened_core", 1, 30)));
         rarities.add("rare", array(
-                item("draconicevolution:wyvern_core", 1, 40),
-                item("draconicevolution:awakened_draconium_ingot", 4, 35),
-                item("draconicevolution:dragon_heart", 1, 25)));
+                item("draconicevolution:awakened_draconium_block", 4, 35),
+                item("draconicevolution:awakened_core", 3, 35),
+                item("draconicevolution:large_chaos_frag", 6, 30)));
         rarities.add("epic", array(
-                item("draconicevolution:awakened_core", 1, 50),
-                item("draconicevolution:awakened_draconium_ingot", 12, 30),
-                item("draconicevolution:large_chaos_frag", 4, 20)));
+                item("draconicevolution:chaotic_core", 1, 40),
+                item("draconicevolution:chaos_shard", 1, 35),
+                item("draconicevolution:awakened_draconium_block", 8, 25)));
         rarities.add("legendary", array(
-                item("draconicevolution:chaotic_core", 1, 55),
-                item("draconicevolution:chaos_shard", 1, 25),
-                pool("random_chaotic_gear", 1, 20)));
+                item("draconicevolution:chaotic_core", 2, 30),
+                item("draconicevolution:chaos_shard", 3, 30),
+                pool("random_chaotic_gear", 1, 40)));
         root.add("rarities", rarities);
 
         JsonObject pools = new JsonObject();

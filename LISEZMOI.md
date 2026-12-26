@@ -1,4 +1,4 @@
-# Chaos Guardian Rework — addon pour Draconic Evolution
+# Better Chaos Guardian — addon pour Draconic Evolution
 
 Addon NeoForge 1.21.1 qui refait le combat contre le Chaos Guardian de Draconic Evolution (DE), sans toucher au jar de DE.
 Addon non officiel : Draconic Evolution est l'œuvre de brandon3055, ce projet n'y est pas affilié.
@@ -16,24 +16,24 @@ Dépendance unique : Draconic Evolution (et donc Brandon's Core et CodeChicken L
 
 ## Installer et tester en solo
 
-1. Copier `chaosrework-0.2.0.jar` (voir « Obtenir le jar avec GitHub Actions ») dans le dossier `mods` de l'instance, à côté de Draconic Evolution.
+1. Copier `better-chaos-guardian-1.0.0.jar` (voir « Obtenir le jar avec GitHub Actions ») dans le dossier `mods` de l'instance, à côté de Draconic Evolution.
 2. Lancer le jeu, créer ou ouvrir un monde solo.
 3. Dans `logs/latest.log`, vérifier la ligne : `Accroches dans Draconic Evolution en place, addon actif`.
 4. Aller sur une île du chaos dans l'End (ou en créer une avec les commandes de DE), en survie, et commencer le combat.
 5. Commandes (op) :
-   - `/chaosrework status` : état du combat (phase, cristal actif, balise, ancres, cible, chrono)
-   - `/chaosrework test <laser|beacon|anchor|multistage|stun|target|shockwave|tail|breath|flight_cut|meteors|dive|rift|sweep|withers|lock_laser|arcs|nova|volley|loot>` : lance une mécanique seule
-   - `/chaosrework players <n>` : règle les attaques comme pour n joueurs, pour essayer seul (0 = vrai nombre)
-   - `/chaosrework respawn` : fait réapparaître le Gardien de l'île la plus proche s'il a été vaincu (piliers, cristaux puis Gardien ; à lancer depuis l'End, près de l'île)
-   - `/chaosrework reset` : arrête les mécaniques de l'addon, le Gardien reprend son comportement de base
-   - `/chaosrework reload` : recharge `loot.json` (le TOML est relu automatiquement à chaque enregistrement)
+   - `/bcg status` : état du combat (phase, cristal actif, balise, ancres, cible, chrono)
+   - `/bcg test <laser|beacon|anchor|multistage|stun|target|shockwave|tail|breath|flight_cut|meteors|dive|rift|sweep|withers|lock_laser|arcs|nova|volley|loot>` : lance une mécanique seule
+   - `/bcg players <n>` : règle les attaques comme pour n joueurs, pour essayer seul (0 = vrai nombre)
+   - `/bcg respawn` : fait réapparaître le Gardien de l'île la plus proche s'il a été vaincu (piliers, cristaux puis Gardien ; à lancer depuis l'End, près de l'île)
+   - `/bcg reset` : arrête les mécaniques de l'addon, le Gardien reprend son comportement de base
+   - `/bcg reload` : recharge `loot.json` (le TOML est relu automatiquement à chaque enregistrement)
 
 Depuis la 0.2.0, l'addon ajoute des objets : il doit être installé sur le serveur **et** chez chaque joueur (même version).
 
 ## Sceau du Chaos (ré-invoquer le Gardien en survie)
 
 Clic droit avec le Sceau du Chaos dans l'End, à moins de 250 blocs d'une île dont le Gardien a été vaincu : piliers, cristaux puis Gardien réapparaissent.
-Le Sceau se fabrique avec ses trois composants. Recettes par défaut (modifiables par datapack ou KubeJS : `data/chaosrework/recipe/`) :
+Le Sceau se fabrique avec ses trois composants. Recettes par défaut (modifiables par datapack ou KubeJS : `data/betterchaosguardian/recipe/`) :
 
 | Objet | Recette (table de craft) |
 |---|---|
@@ -43,6 +43,20 @@ Le Sceau se fabrique avec ses trois composants. Recettes par défaut (modifiable
 | Sceau du Chaos | Cœur fêlé en haut, Éclat à gauche, Awakened Core au centre, Œil à droite, lingot de draconium éveillé en bas |
 
 Réglages : `chaos_seal_enabled`, `chaos_seal_consumed`. La barre de boss affiche aussi la phase du combat (`bossbar_phase_indicator`).
+
+## Temple du Chaos
+
+Tout est dans le même mod (ID unique : `betterchaosguardian`, code dans `addon/src/main/java/fr/chaostemple/`). Enlever tout ancien jar `chaosrework` ou `chaostemple` du dossier `mods`.
+
+- **Apparence** : Gardien remodelé et animé, avec ses propres zones de coups, ses postures et ses cris. Les Guardian Withers sont remplacés par un mob à part, les **Drakelins**.
+- **Bois de draconium** : set complet tiré des arbres de l'île (bûches, planches, escalier, dalle, barrière, portillon, porte, trappe, bouton, plaque, panneaux). Comme les bois du Nether, il ne brûle pas et n'a pas de bateau.
+- **Arène** : les îles du chaos sont générées en temple en ruine (blocs, liquides du chaos, îlots, coffres). Sur une île déjà générée : `/bcg rebuild`. La commande repeint l'île : copier le monde avant.
+- **Apparitions** (`awakening_enabled`) : il sort de l'œil de la cour, naît des cristaux, brise le ciel, ou dort après une fuite.
+- **Ruée et bond** (`rush_*`, `pounce_*`) : au sol, il marche vers sa cible, charge plusieurs fois de suite, peut attraper un joueur, et bondit sur ceux qui volent.
+- **Charge en vol** (`aerial_charge_enabled`) : elle vise aussi les joueurs en l'air, avec le temps d'esquiver.
+- **Fuite** (`flee_*`) : si tous les joueurs partent, le Gardien s'endort et le combat recommence.
+
+Commandes : `/bcg help` (liste à cliquer), `/bcg phase <cristaux|vol|sol|mort>`, `/bcg abris [nombre|enlever]`.
 
 ## Phase des cristaux
 
@@ -61,9 +75,9 @@ Les tours de DE flottent et leur bas est plein de trous. Quand un cristal devien
 
 ## Terrain (section `terrain`)
 
-- **Abris** : 12 murs d'obsidienne sortent du sol au début du combat et disparaissent à la fin (`covers_*`).
+- **Abris** : 6 ruines du temple sortent du sol au début du combat et disparaissent à la fin (`ruins_count`).
 - **Explosion finale** : pendant l'agonie du Gardien, un cercle rouge, un titre et un compte à rebours disent de quitter le centre. L'explosion ne blesse que les joueurs, jamais les objets (`death_explosion_*`).
-- **Cratère** : il met le cristal du chaos à découvert, et il est rebouché si le Gardien réapparaît (`crater_radius_blocks`, 0 pour ne pas toucher à l'île). Les blocs retirés sont notés dans la sauvegarde du monde.
+- **Arène abîmée** : le Gardien casse ruines, petits décors et blocs posés par les joueurs (`guardian_breaks_blocks`). L'arène est réparée quand il réapparaît.
 
 ## Rabaissement
 
@@ -82,9 +96,9 @@ Quand le Gardien vole librement, l'addon ajoute ses attaques entre celles de DE 
 | Pluie du Chaos | Des cercles apparaissent sur les joueurs, des météores y tombent 1,5 s après | `meteor_*` |
 | Piqué | Il monte, marque un point, s'y écrase et une onde de choc en part | `dive_*` |
 | Faille gravitationnelle | Un vortex attire les joueurs pendant 5 s puis explose | `rift_*` |
-| Balayage chaotique | Deux rayons tournent autour de l'île : sauter par-dessus ou s'abriter derrière un pilier (vol coupé) | `sweep_*` |
+| Faux du Chaos (balayage) | Des rayons tranchent des arcs marqués, dans un sens puis dans l'autre : sortir des arcs | `sweep_*` |
 | Laser verrouillé | Voir la phase des cristaux | `lock_laser_*` |
-| Escouade de Withers | Un Guardian Wither en solo, davantage à plusieurs | `wither_squad_*` |
+| Escouade de Drakelins | Un Drakelin en solo, davantage à plusieurs | `wither_squad_*` |
 
 Section `final_attacks` de la config. Un poids à 0 désactive l'attaque ; `final_attack_shortest_gap_seconds_*` et `final_attack_longest_gap_seconds_*` règlent la fréquence.
 
@@ -113,19 +127,19 @@ Fonctionnent de la même façon : tous les dégâts des attaques ajoutées, les 
 
 DE attaque plus vite quand on le frappe fort : la pause minimale évite qu'un joueur très équipé n'ait aucun répit.
 
-Pour essayer seul les réglages à plusieurs : `/chaosrework players 10`, puis `/chaosrework players 0` pour revenir au vrai nombre.
+Pour essayer seul les réglages à plusieurs : `/bcg players 10`, puis `/bcg players 0` pour revenir au vrai nombre.
 
 ## Modifier les réglages
 
-- Fichier : `config/chaosrework-common.toml` (créé au premier lancement), un paramètre par ligne, avec commentaire et bornes.
+- Fichier : `config/betterchaosguardian-common.toml` (créé au premier lancement), un paramètre par ligne, avec commentaire et bornes.
   Une valeur hors bornes est remplacée par la valeur par défaut avec un avertissement dans les logs.
 - Langues : objets, alertes, commandes et menu de config sont en français et en anglais, selon la langue du jeu de chaque joueur.
   Les commentaires du fichier sont en anglais. `shockwave_warning_text = "auto"` affiche l'alerte de l'onde dans la langue du joueur ; un autre texte est affiché tel quel.
-- En jeu : menu Mods → Chaos Guardian Rework → **Config** (écran de configuration intégré à NeoForge).
+- En jeu : menu Mods → Better Chaos Guardian → **Config** (écran de configuration intégré à NeoForge).
   Le mod **Configured** (MrCrayfish) affiche aussi ce fichier automatiquement s'il est installé.
-- Butin : `config/chaosrework/loot.json` (chances, objets, quantités, réserves « random_chaotic_gear » et « chaotic_module »).
+- Butin : `config/betterchaosguardian/loot.json` (objets garantis à chaque participant, chances, objets, quantités, réserves « random_chaotic_gear » et « chaotic_module »).
 - Pour distribuer vos réglages avec un modpack : si le pack contient **Configured Defaults**, placez vos fichiers dans
-  `configureddefaults/config/chaosrework-common.toml` et `configureddefaults/config/chaosrework/loot.json`.
+  `configureddefaults/config/betterchaosguardian-common.toml` et `configureddefaults/config/betterchaosguardian/loot.json`.
   Ils seront copiés dans `config/` chez chaque joueur qui ne les a pas encore.
 
 ## Dépôt Git
@@ -142,7 +156,7 @@ et de ne pas redistribuer ni recopier le code de DE. Les textures de l'addon ne 
 ## Obtenir le jar avec GitHub Actions
 
 Chaque push sur https://github.com/Lynxrs/chaos-guardian-rework est compilé automatiquement :
-onglet **Actions** → l'exécution terminée (coche verte) → en bas, **Artifacts** → `chaosrework-jar` → le zip contient le `.jar`.
+onglet **Actions** → l'exécution terminée (coche verte) → en bas, **Artifacts** → `better-chaos-guardian-jar` → le zip contient le `.jar`.
 
 Compilation locale (déjà faite) : dans `addon/`, `JAVA_HOME=../tools/jdk-21… ./gradlew build` → `addon/build/libs/`.
 
@@ -162,15 +176,15 @@ ouvrez un ticket ou une pull request sur GitHub (voir la section « Artwork and 
 - Cible : DE choisit un joueur au hasard à chaque attaque.
 - **Bug de DE** : la charge au corps à corps est annulée dès qu'elle commence (test « cible valide » inversé). L'addon le corrige (`fix_base_charge_bug`), sinon l'étourdissement ne pourrait jamais se produire.
 - Une boule de feu de base fait au plus 91 dégâts (puissance 15) : c'est la référence des dégâts des attaques ajoutées.
-- DE n'a pas de commande pour ré-invoquer le Gardien : l'addon l'ajoute (`/chaosrework respawn`, Sceau du Chaos), et les garanties de butin servent alors.
+- DE n'a pas de commande pour ré-invoquer le Gardien : l'addon l'ajoute (`/bcg respawn`, Sceau du Chaos), et les garanties de butin servent alors.
 - Le butin de base (Dragon Heart) n'est pas touché tant que `keep_base_loot` est vrai.
 
 ## Limites connues (à vérifier en jeu)
 
-- La position du rabaissement (au-dessus du cristal du chaos central) et celle des ancres dépendent du relief de l'île : à tester avec `/chaosrework test anchor`.
+- La position du rabaissement (au-dessus du cristal du chaos central) et celle des ancres dépendent du relief de l'île : à tester avec `/bcg test anchor`.
 - Les durées visées pour le combat restent à valider en jeu, grâce aux durées écrites dans les logs.
 
 ## Paramètres (valeurs par défaut)
 
-Voir `config/chaosrework-common.toml`, sections dans cet ordre :
+Voir `config/betterchaosguardian-common.toml`, sections dans cet ordre :
 `general`, `crystals`, `beacons`, `multistage`, `anchors`, `stun_target`, `ground_attacks`, `final_attacks`, `lock_laser`, `crystal_events`, `terrain`, `flight`, `multiplayer`, `loot`, `signs`.

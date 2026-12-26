@@ -1,0 +1,19 @@
+{
+  "values": [
+    "betterchaosguardian:draconium_log",
+    "betterchaosguardian:draconium_wood",
+    "betterchaosguardian:stripped_draconium_log",
+    "betterchaosguardian:stripped_draconium_wood",
+    "betterchaosguardian:draconium_planks",
+    "betterchaosguardian:draconium_stairs",
+    "betterchaosguardian:draconium_slab",
+    "betterchaosguardian:draconium_fence",
+    "betterchaosguardian:draconium_fence_gate",
+    "betterchaosguardian:draconium_door",
+    "betterchaosguardian:draconium_trapdoor",
+    "betterchaosguardian:draconium_button",
+    "betterchaosguardian:draconium_pressure_plate",
+    "betterchaosguardian:draconium_sign",
+    "betterchaosguardian:draconium_hanging_sign"
+  ]
+}

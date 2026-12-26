@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "betterchaosguardian:block/draconium_pressure_plate"
+    },
+    "powered=true": {
+      "model": "betterchaosguardian:block/draconium_pressure_plate_down"
+    }
+  }
+}

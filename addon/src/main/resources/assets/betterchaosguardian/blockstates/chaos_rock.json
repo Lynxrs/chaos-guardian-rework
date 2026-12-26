@@ -1,0 +1,51 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "betterchaosguardian:block/chaos_rock"
+   },
+   {
+    "model": "betterchaosguardian:block/chaos_rock",
+    "y": 90
+   },
+   {
+    "model": "betterchaosguardian:block/chaos_rock",
+    "y": 180
+   },
+   {
+    "model": "betterchaosguardian:block/chaos_rock",
+    "y": 270
+   },
+   {
+    "model": "betterchaosguardian:block/chaos_rock_1"
+   },
+   {
+    "model": "betterchaosguardian:block/chaos_rock_1",
+    "y": 90
+   },
+   {
+    "model": "betterchaosguardian:block/chaos_rock_1",
+    "y": 180
+   },
+   {
+    "model": "betterchaosguardian:block/chaos_rock_1",
+    "y": 270
+   },
+   {
+    "model": "betterchaosguardian:block/chaos_rock_2"
+   },
+   {
+    "model": "betterchaosguardian:block/chaos_rock_2",
+    "y": 90
+   },
+   {
+    "model": "betterchaosguardian:block/chaos_rock_2",
+    "y": 180
+   },
+   {
+    "model": "betterchaosguardian:block/chaos_rock_2",
+    "y": 270
+   }
+  ]
+ }
+}

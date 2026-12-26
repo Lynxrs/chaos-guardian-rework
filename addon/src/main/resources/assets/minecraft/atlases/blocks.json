@@ -1,0 +1,319 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/stone_bricks"
+      ],
+      "palette_key": "betterchaosguardian:palettes/stone_bricks",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/stone_bricks_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/cracked_stone_bricks"
+      ],
+      "palette_key": "betterchaosguardian:palettes/cracked_stone_bricks",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/cracked_stone_bricks_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/chiseled_stone_bricks"
+      ],
+      "palette_key": "betterchaosguardian:palettes/chiseled_stone_bricks",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/chiseled_stone_bricks_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/netherite_block"
+      ],
+      "palette_key": "betterchaosguardian:palettes/netherite_block",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/netherite_block_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/gold_block"
+      ],
+      "palette_key": "betterchaosguardian:palettes/gold_block",
+      "permutations": {
+        "ct_evei": "betterchaosguardian:palettes/gold_block_evei"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/redstone_lamp_on"
+      ],
+      "palette_key": "betterchaosguardian:palettes/redstone_lamp_on",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/redstone_lamp_on_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/end_portal_frame_top"
+      ],
+      "palette_key": "betterchaosguardian:palettes/end_portal_frame_top",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/end_portal_frame_top_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/trial_spawner_top_active"
+      ],
+      "palette_key": "betterchaosguardian:palettes/trial_spawner_top_active",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/trial_spawner_top_active_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/blackstone"
+      ],
+      "palette_key": "betterchaosguardian:palettes/blackstone",
+      "permutations": {
+        "ct_chaos": "betterchaosguardian:palettes/blackstone_chaos"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/blackstone_top"
+      ],
+      "palette_key": "betterchaosguardian:palettes/blackstone_top",
+      "permutations": {
+        "ct_chaos": "betterchaosguardian:palettes/blackstone_top_chaos"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/deepslate"
+      ],
+      "palette_key": "betterchaosguardian:palettes/deepslate",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/deepslate_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/deepslate_top"
+      ],
+      "palette_key": "betterchaosguardian:palettes/deepslate_top",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/deepslate_top_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/deepslate_emerald_ore"
+      ],
+      "palette_key": "betterchaosguardian:palettes/deepslate_emerald_ore",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/deepslate_emerald_ore_drac",
+        "ct_eclat": "betterchaosguardian:palettes/deepslate_emerald_ore_eclat"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/crying_obsidian"
+      ],
+      "palette_key": "betterchaosguardian:palettes/crying_obsidian",
+      "permutations": {
+        "ct_chaos": "betterchaosguardian:palettes/crying_obsidian_chaos",
+        "ct_veine": "betterchaosguardian:palettes/crying_obsidian_veine",
+        "ct_braise": "betterchaosguardian:palettes/crying_obsidian_braise"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/deepslate_lapis_ore"
+      ],
+      "palette_key": "betterchaosguardian:palettes/deepslate_lapis_ore",
+      "permutations": {
+        "ct_eclat": "betterchaosguardian:palettes/deepslate_lapis_ore_eclat"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/deepslate_diamond_ore"
+      ],
+      "palette_key": "betterchaosguardian:palettes/deepslate_diamond_ore",
+      "permutations": {
+        "ct_eclat": "betterchaosguardian:palettes/deepslate_diamond_ore_eclat"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/end_stone"
+      ],
+      "palette_key": "betterchaosguardian:palettes/end_stone",
+      "permutations": {
+        "ct_corr": "betterchaosguardian:palettes/end_stone_corr"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/end_stone_bricks"
+      ],
+      "palette_key": "betterchaosguardian:palettes/end_stone_bricks",
+      "permutations": {
+        "ct_corr": "betterchaosguardian:palettes/end_stone_bricks_corr"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/amethyst_block"
+      ],
+      "palette_key": "betterchaosguardian:palettes/amethyst_block",
+      "permutations": {
+        "ct_violet": "betterchaosguardian:palettes/amethyst_block_violet",
+        "ct_pink": "betterchaosguardian:palettes/amethyst_block_pink",
+        "ct_orange": "betterchaosguardian:palettes/amethyst_block_orange",
+        "ct_yellow": "betterchaosguardian:palettes/amethyst_block_yellow",
+        "ct_red": "betterchaosguardian:palettes/amethyst_block_red"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/budding_amethyst"
+      ],
+      "palette_key": "betterchaosguardian:palettes/budding_amethyst",
+      "permutations": {
+        "ct_violet": "betterchaosguardian:palettes/budding_amethyst_violet",
+        "ct_pink": "betterchaosguardian:palettes/budding_amethyst_pink",
+        "ct_orange": "betterchaosguardian:palettes/budding_amethyst_orange",
+        "ct_yellow": "betterchaosguardian:palettes/budding_amethyst_yellow",
+        "ct_red": "betterchaosguardian:palettes/budding_amethyst_red"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/moss_block"
+      ],
+      "palette_key": "betterchaosguardian:palettes/moss_block",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/moss_block_drac",
+        "ct_ombre": "betterchaosguardian:palettes/moss_block_ombre"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/azalea_leaves"
+      ],
+      "palette_key": "betterchaosguardian:palettes/azalea_leaves",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/azalea_leaves_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/dark_oak_log"
+      ],
+      "palette_key": "betterchaosguardian:palettes/dark_oak_log",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/dark_oak_log_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/dark_oak_log_top"
+      ],
+      "palette_key": "betterchaosguardian:palettes/dark_oak_log_top",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/dark_oak_log_top_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/amethyst_cluster"
+      ],
+      "palette_key": "betterchaosguardian:palettes/amethyst_cluster",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/amethyst_cluster_drac",
+        "ct_pink": "betterchaosguardian:palettes/amethyst_cluster_pink",
+        "ct_orange": "betterchaosguardian:palettes/amethyst_cluster_orange",
+        "ct_yellow": "betterchaosguardian:palettes/amethyst_cluster_yellow",
+        "ct_red": "betterchaosguardian:palettes/amethyst_cluster_red",
+        "ct_plasma": "betterchaosguardian:palettes/amethyst_cluster_plasma"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/warped_roots"
+      ],
+      "palette_key": "betterchaosguardian:palettes/warped_roots",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/warped_roots_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/weeping_vines_plant"
+      ],
+      "palette_key": "betterchaosguardian:palettes/weeping_vines_plant",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/weeping_vines_plant_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/crimson_fungus"
+      ],
+      "palette_key": "betterchaosguardian:palettes/crimson_fungus",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/crimson_fungus_drac"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/dark_oak_planks",
+        "minecraft:block/stripped_dark_oak_log",
+        "minecraft:block/stripped_dark_oak_log_top",
+        "minecraft:block/dark_oak_door_top",
+        "minecraft:block/dark_oak_door_bottom",
+        "minecraft:block/dark_oak_trapdoor",
+        "minecraft:item/dark_oak_door",
+        "minecraft:item/dark_oak_sign",
+        "minecraft:item/dark_oak_hanging_sign"
+      ],
+      "palette_key": "betterchaosguardian:palettes/dark_oak_planks",
+      "permutations": {
+        "ct_drac": "betterchaosguardian:palettes/dark_oak_planks_drac"
+      }
+    }
+  ]
+}

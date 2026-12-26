@@ -1,18 +1,22 @@
 modLoader="javafml"
 loaderVersion="[4,)"
-license="All Rights Reserved"
+license="All Rights Reserved, except the Chaos Temple part (fr.chaostemple code, Chaos Temple assets): MIT"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-authors="Chaos Guardian Rework"
+authors="Better Chaos Guardian"
 credits="Addon for Draconic Evolution by brandon3055 (not affiliated)"
-description='''A rework of the Chaos Guardian fight from Draconic Evolution: active crystal, beacons, anchors, new attacks, scaling with the number of players and bonus loot.'''
+description='''A rework of the Chaos Guardian fight from Draconic Evolution: active crystal, beacons, anchors, new attacks, scaling with the number of players and bonus loot, a new look for the Guardian and the ruined Chaos Temple arena.'''
 # Ajoute des objets : à installer sur le serveur ET chez chaque joueur.
 
 [[mixins]]
 config="${mod_id}.mixins.json"
+
+# Apparence du Gardien, Drakelins, arène et blocs (partie Temple du Chaos)
+[[mixins]]
+config="${mod_id}.temple.mixins.json"
 
 [[dependencies.${mod_id}]]
 modId="neoforge"

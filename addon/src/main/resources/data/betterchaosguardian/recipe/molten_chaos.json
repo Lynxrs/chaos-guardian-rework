@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "ingredients": [
+  {
+   "item": "betterchaosguardian:orange_crystal"
+  },
+  {
+   "item": "betterchaosguardian:orange_crystal"
+  },
+  {
+   "item": "betterchaosguardian:orange_crystal"
+  },
+  {
+   "item": "betterchaosguardian:orange_crystal"
+  },
+  {
+   "item": "minecraft:lava_bucket"
+  }
+ ],
+ "result": {
+  "id": "betterchaosguardian:molten_chaos",
+  "count": 8
+ }
+}

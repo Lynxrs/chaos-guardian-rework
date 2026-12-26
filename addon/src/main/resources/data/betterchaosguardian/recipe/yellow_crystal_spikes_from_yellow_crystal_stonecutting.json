@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "betterchaosguardian:yellow_crystal"
+ },
+ "result": {
+  "id": "betterchaosguardian:yellow_crystal_spikes",
+  "count": 4
+ }
+}

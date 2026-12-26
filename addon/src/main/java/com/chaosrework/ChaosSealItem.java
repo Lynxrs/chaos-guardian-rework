@@ -30,14 +30,14 @@ public class ChaosSealItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (!(level instanceof ServerLevel server)) return InteractionResultHolder.success(stack);
         if (!Config.SEAL_ENABLED.get()) {
-            player.displayClientMessage(Component.translatable("item.chaosrework.chaos_seal.disabled").withStyle(ChatFormatting.RED), true);
+            player.displayClientMessage(Component.translatable("item.betterchaosguardian.chaos_seal.disabled").withStyle(ChatFormatting.RED), true);
             return InteractionResultHolder.fail(stack);
         }
         Respawn.Result result = Respawn.respawn(server, player.position(), true);
         player.displayClientMessage(result.message().copy().withStyle(result.ok() ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.RED), true);
         if (!result.ok()) return InteractionResultHolder.fail(stack);
         level.playSound(null, player.blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 1.5f, 0.8f);
-        ChaosRework.LOGGER.info("[Chaos Guardian Rework] {} a utilisé un Sceau du Chaos", player.getName().getString());
+        ChaosRework.LOGGER.info("[Better Chaos Guardian] {} a utilisé un Sceau du Chaos", player.getName().getString());
         if (Config.SEAL_CONSUMED.get() && !player.getAbilities().instabuild) stack.shrink(1);
         player.getCooldowns().addCooldown(this, 100);
         return InteractionResultHolder.consume(stack);
@@ -45,6 +45,6 @@ public class ChaosSealItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.chaosrework.chaos_seal.tooltip").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.betterchaosguardian.chaos_seal.tooltip").withStyle(ChatFormatting.GRAY));
     }
 }

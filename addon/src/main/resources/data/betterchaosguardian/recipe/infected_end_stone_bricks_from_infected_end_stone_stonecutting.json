@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "betterchaosguardian:infected_end_stone"
+ },
+ "result": {
+  "id": "betterchaosguardian:infected_end_stone_bricks",
+  "count": 1
+ }
+}

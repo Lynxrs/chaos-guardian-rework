@@ -7,8 +7,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.TranslatableEnum;
 
 /**
- * Tous les réglages de l'addon (fichier config/chaosrework-common.toml).
- * Chaque valeur a un commentaire en anglais (noms et explications traduits du menu : assets/chaosrework/lang), une valeur par défaut et des bornes.
+ * Tous les réglages de l'addon (fichier config/betterchaosguardian-common.toml).
+ * Chaque valeur a un commentaire en anglais (noms et explications traduits du menu : assets/betterchaosguardian/lang), une valeur par défaut et des bornes.
  * NeoForge remplace automatiquement une valeur hors bornes par la valeur par défaut (avec un avertissement).
  */
 public final class Config {
@@ -35,13 +35,21 @@ public final class Config {
     public static final ModConfigSpec.IntValue ARENA_RADIUS = integer("arena_radius_blocks", -1, -1, 1000, "Island radius (-1 = island size read from Draconic Evolution's config)");
     public static final ModConfigSpec.DoubleValue PARTICIPANT_MIN_DAMAGE = dbl("participant_min_damage_percent", 2, 0, 100, "Minimum share of the health (shield included) a player must deal to count as a participant, in percent");
     public static final ModConfigSpec.BooleanValue PARTICIPANT_BEACON_ANCHOR = bool("participant_counts_beacon_anchor", true, "Charging a beacon or an anchor also counts as taking part");
-    public static final ModConfigSpec.IntValue COMMAND_PERMISSION = integer("command_permission_level", 2, 0, 4, "Permission level required for /chaosrework");
+    public static final ModConfigSpec.IntValue COMMAND_PERMISSION = integer("command_permission_level", 2, 0, 4, "Permission level required for /bcg");
     public static final ModConfigSpec.BooleanValue PARTICLES_LONG_DISTANCE = bool("particles_force_long_distance", true, "Particles are visible from far away");
     public static final ModConfigSpec.BooleanValue BRIGHT_EFFECTS = bool("bright_effects_enabled", true, "Glowing zones, rings and beams drawn on top of the particles: visible from far away and without shaders");
+    public static final ModConfigSpec.BooleanValue BOSS_FOG = bool("boss_fog_enabled", false, "Draconic Evolution's dark fog during the whole fight. Without shaders it hides almost everything beyond a few dozen blocks, like Blindness");
     public static final ModConfigSpec.BooleanValue CHARGE_BOSSBAR = bool("charge_bossbar_enabled", false, "Boss bar while a beacon or an anchor is charging");
     public static final ModConfigSpec.BooleanValue FIX_CHARGE_BUG = bool("fix_base_charge_bug", true, "Fixes the Draconic Evolution bug that always cancels the melee charge");
+    public static final ModConfigSpec.BooleanValue AERIAL_CHARGE = bool("aerial_charge_enabled", true, "Its melee charge aims at the player wherever they are, in the air included, and leaves room to dodge");
+    public static final ModConfigSpec.BooleanValue AVOID_ARENA = bool("avoid_arena", true, "The Guardian flies over towers, claws, walls and peaks instead of going through them");
+    public static final ModConfigSpec.DoubleValue AWAKENING_DAMAGE = dbl("awakening_damage_fireball_multiplier", 0.6, 0, 1000, "Damage of the shockwaves of the opening scenes, as a multiple of a base fireball (a red zone warns first; never kills; 0 = no damage)");
+    public static final ModConfigSpec.BooleanValue AWAKENING = bool("awakening_enabled", true, "Opening scenes: the first time, it climbs out of the eye of the court; when it comes back, it is born from the crystals or breaks through the sky; after an escape, it is found asleep");
+    public static final ModConfigSpec.BooleanValue FLEE_RESETS = bool("flee_resets_fight", true, "When every player has fled, the Guardian falls asleep and the fight starts over. If everyone died, the fight waits for them instead");
+    public static final ModConfigSpec.DoubleValue FLEE_DELAY = dbl("flee_delay_seconds", 120, 5, 3600, "Time players have to come back after leaving the island before it counts as an escape, in seconds");
+    public static final ModConfigSpec.DoubleValue FLEE_OFFLINE = dbl("flee_offline_delay_minutes", 10, 0, 1440, "Same thing for a player who logged out during the fight, in minutes");
     public static final ModConfigSpec.BooleanValue BOSSBAR_PHASE = bool("bossbar_phase_indicator", true, "Shows the fight phase in the boss bar name");
-    public static final ModConfigSpec.BooleanValue SEAL_ENABLED = bool("chaos_seal_enabled", true, "The Chaos Seal can summon the Guardian of a defeated island again (recipes: datapack data/chaosrework/recipe)");
+    public static final ModConfigSpec.BooleanValue SEAL_ENABLED = bool("chaos_seal_enabled", true, "The Chaos Seal can summon the Guardian of a defeated island again (recipes: datapack data/betterchaosguardian/recipe)");
     public static final ModConfigSpec.BooleanValue SEAL_CONSUMED = bool("chaos_seal_consumed", true, "The Chaos Seal is consumed on use");
     static { B.pop(); }
 
@@ -125,6 +133,15 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue SHOCKWAVE_MAX_RADIUS = dbl("shockwave_max_radius_blocks", 45, 1, 200, "Maximum radius");
     public static final ModConfigSpec.DoubleValue SHOCKWAVE_WIDTH = dbl("shockwave_ring_width_blocks", 1.0, 0.1, 20, "Thickness of the ring (area hit as it passes)");
     public static final Scaled SHOCKWAVE_DAMAGE = scaled("shockwave_damage_fireball_multiplier", 0.8, 1.5, 0, 1000, "Damage, as a multiple of a base fireball");
+    public static final ModConfigSpec.BooleanValue GROUND_WALK = bool("ground_walk_enabled", true, "The lowered Guardian walks towards its target instead of standing still");
+    public static final ModConfigSpec.BooleanValue RUSH = bool("rush_enabled", true, "Ground rush: the lowered Guardian charges its target, then skids to a stop");
+    public static final ModConfigSpec.IntValue RUSH_MIN_CHAIN = integer("rush_chain_min", 3, 1, 10, "Ground rush: minimum number of charges in a row");
+    public static final ModConfigSpec.IntValue RUSH_MAX_CHAIN = integer("rush_chain_max", 5, 1, 10, "Ground rush: maximum number of charges in a row");
+    public static final ModConfigSpec.BooleanValue GRAB = bool("rush_grab_enabled", true, "A player hit by the ground rush can be caught in its jaws, shaken and thrown (never lethal by itself)");
+    public static final ModConfigSpec.BooleanValue POUNCE = bool("pounce_enabled", true, "The lowered Guardian leaps at a target that is flying instead of rushing along the ground below it");
+    public static final Scaled POUNCE_DAMAGE = scaled("pounce_damage_fireball_multiplier", 0.8, 1.5, 0, 1000, "Damage of the leap, as a multiple of a base fireball");
+    public static final ModConfigSpec.BooleanValue BREAK_BLOCKS = bool("guardian_breaks_blocks", true, "The Guardian smashes ruins, small decorations and blocks placed by players when it charges, dives or blasts. The arena is repaired when it respawns");
+    public static final Scaled RUSH_DAMAGE = scaled("rush_damage_fireball_multiplier", 0.8, 1.5, 0, 1000, "Damage of the ground rush, as a multiple of a base fireball");
     public static final ModConfigSpec.BooleanValue TAIL = bool("tail_enabled", true, "Tail swipe");
     public static final ModConfigSpec.DoubleValue TAIL_TELEGRAPH = dbl("tail_telegraph_seconds", 1, 0, 20, "Warning before the hit, in seconds");
     public static final ModConfigSpec.DoubleValue TAIL_RANGE = dbl("tail_range_blocks", 12, 1, 100, "Range");
@@ -165,12 +182,12 @@ public final class Config {
     public static final Scaled RIFT_BLAST_RADIUS = scaled("rift_blast_radius_blocks", 5, 11, 0.5, 60, "Radius of the final explosion").limit(18);
     public static final Scaled RIFT_DAMAGE = scaled("rift_damage_fireball_multiplier", 1.0, 2.2, 0, 1000, "Explosion damage, as a multiple of a base fireball");
     public static final ModConfigSpec.IntValue SWEEP_WEIGHT = integer("sweep_weight", 15, 0, 1000, "Chaotic sweep: weight in the random pick (0 = disabled)");
-    public static final ModConfigSpec.DoubleValue SWEEP_WARNING = dbl("sweep_warning_seconds", 2, 0, 20, "Time the beams are visible without moving or hurting, in seconds");
-    public static final ModConfigSpec.DoubleValue SWEEP_DURATION = dbl("sweep_duration_seconds", 10, 0.5, 120, "How long they rotate, in seconds");
-    public static final ModConfigSpec.DoubleValue SWEEP_TURN = dbl("sweep_seconds_per_turn", 8, 1, 120, "Time for a full turn, in seconds");
-    public static final Scaled SWEEP_ARMS = scaled("sweep_arms", 2, 4, 1, 8, "Number of beams").limit(6);
-    public static final ModConfigSpec.DoubleValue SWEEP_LENGTH = dbl("sweep_length_blocks", 60, 5, 200, "Length of the beams from the island center");
-    public static final ModConfigSpec.DoubleValue SWEEP_HEIGHT = dbl("sweep_height_blocks", 1.0, 0.1, 10, "Height hit above the ground (a normal jump clears 1.2)");
+    public static final ModConfigSpec.DoubleValue SWEEP_WARNING = dbl("sweep_warning_seconds", 2, 0, 20, "Time the path of the first cut is shown before it starts, in seconds (half for the next ones)");
+    public static final ModConfigSpec.IntValue SWEEP_PASSES = integer("sweep_passes", 3, 1, 10, "Number of cuts, each in the opposite direction");
+    public static final ModConfigSpec.DoubleValue SWEEP_PASS = dbl("sweep_pass_seconds", 1.7, 0.4, 20, "Duration of one cut, in seconds");
+    public static final ModConfigSpec.DoubleValue SWEEP_ARC = dbl("sweep_arc_degrees", 200, 30, 350, "Angle covered by one cut, in degrees");
+    public static final Scaled SWEEP_ARMS = scaled("sweep_arms", 2, 4, 1, 8, "Number of beams, each cutting at its own distance").limit(4);
+    public static final ModConfigSpec.DoubleValue SWEEP_LENGTH = dbl("sweep_length_blocks", 60, 5, 200, "Furthest distance from the island center a beam can cut at");
     public static final Scaled SWEEP_DAMAGE = scaled("sweep_damage_fireball_multiplier", 0.6, 1.2, 0, 1000, "Damage, as a multiple of a base fireball");
     public static final ModConfigSpec.IntValue SQUAD_WEIGHT = integer("wither_squad_weight", 10, 0, 1000, "Wither squad: weight in the random pick (0 = disabled)");
     public static final Scaled SQUAD_COUNT = scaled("wither_squad_count", 1, 6, 1, 50, "Guardian Withers in the squad (limited by max_alive_withers; no new squad while some are left)");
@@ -201,7 +218,7 @@ public final class Config {
     public static final Scaled ARCS_COUNT = scaled("arcs_count", 2, 7, 1, 14, "Grid: number of walls, all linked to the crystal closest to the targeted player");
     public static final ModConfigSpec.DoubleValue ARCS_WARNING = dbl("arcs_warning_seconds", 2, 0, 20, "Grid: time the walls are visible without hurting, in seconds");
     public static final ModConfigSpec.DoubleValue ARCS_DURATION = dbl("arcs_duration_seconds", 8, 0.5, 120, "Grid: duration, in seconds");
-    public static final ModConfigSpec.DoubleValue ARCS_HEIGHT = dbl("arcs_height_blocks", 8, 1, 100, "Grid: height of the walls");
+    public static final ModConfigSpec.DoubleValue ARCS_HEIGHT = dbl("arcs_above_towers_blocks", 20, 0, 100, "Grid: how far the walls rise above the crystal towers");
     public static final Scaled ARCS_DAMAGE = scaled("arcs_damage_fireball_multiplier", 0.45, 0.9, 0, 1000, "Grid: damage when touching a wall, as a multiple of a base fireball");
     public static final Scaled NOVA_COUNT = scaled("nova_crystals", 2, 7, 1, 14, "Overload: number of crystals, starting with those closest to the targeted player");
     public static final ModConfigSpec.DoubleValue NOVA_WARNING = dbl("nova_warning_seconds", 2.5, 0, 20, "Overload: charge time before the wave, in seconds");
@@ -213,14 +230,13 @@ public final class Config {
     // ---------- 4.7 quinquies Terrain ----------
     static { B.translation(key("terrain")).push("terrain"); }
     public static final ModConfigSpec.BooleanValue COVERS = bool("covers_enabled", true, "Obsidian walls rise from the ground at the start of the fight, to hide from the laser (removed at the end)");
-    public static final ModConfigSpec.IntValue COVER_COUNT = integer("covers_count", 12, 0, 60, "Number of covers");
+    public static final ModConfigSpec.IntValue COVER_COUNT = integer("ruins_count", 6, 0, 12, "Number of ruins to hide behind (Chaos Temple)");
     public static final ModConfigSpec.IntValue COVER_HEIGHT = integer("covers_height_blocks", 7, 2, 20, "Height of the covers");
     public static final ModConfigSpec.BooleanValue PILLAR_BASE = bool("active_pillar_base_enabled", true, "The active crystal's tower gets an obsidian base (Draconic Evolution's towers float), which can be used to hide from the laser. Removed at the end of the fight");
     public static final ModConfigSpec.BooleanValue DEATH_EXPLOSION = bool("death_explosion_enabled", true, "The Guardian explodes at the end of its death throes: leave the island center. Loot is never destroyed");
-    public static final ModConfigSpec.DoubleValue DEATH_RADIUS = dbl("death_explosion_radius_blocks", 40, 1, 200, "Deadly radius of the explosion (shown on the ground beforehand)");
+    public static final ModConfigSpec.DoubleValue DEATH_RADIUS = dbl("death_wave_radius_blocks", 55, 1, 200, "Deadly radius of the explosion (shown on the ground beforehand)");
     public static final ModConfigSpec.DoubleValue DEATH_DAMAGE_CENTER = dbl("death_explosion_center_damage_fireball_multiplier", 10, 0, 1000, "Damage at the center, as a multiple of a base fireball");
     public static final ModConfigSpec.DoubleValue DEATH_DAMAGE_EDGE = dbl("death_explosion_edge_damage_fireball_multiplier", 2, 0, 1000, "Damage at the edge of the radius, as a multiple of a base fireball");
-    public static final ModConfigSpec.IntValue CRATER_RADIUS = integer("crater_radius_blocks", 20, 0, 40, "Radius of the crater that uncovers the chaos crystal (0 = none; filled back in if the Guardian respawns)");
     static { B.pop(); }
 
     // ---------- 4.8 Vol ----------
@@ -345,7 +361,7 @@ public final class Config {
 
     /** Clé du nom affiché dans le menu de config ; l'explication est à la même clé avec « .tooltip ». */
     private static String key(String name) {
-        return "chaosrework.configuration." + name;
+        return "betterchaosguardian.configuration." + name;
     }
 
     // ---------- Fabriques ----------

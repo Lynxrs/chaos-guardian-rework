@@ -1,0 +1,21 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "betterchaosguardian:block/orange_crystal"
+   },
+   {
+    "model": "betterchaosguardian:block/orange_crystal",
+    "y": 90
+   },
+   {
+    "model": "betterchaosguardian:block/orange_crystal",
+    "y": 180
+   },
+   {
+    "model": "betterchaosguardian:block/orange_crystal",
+    "y": 270
+   }
+  ]
+ }
+}

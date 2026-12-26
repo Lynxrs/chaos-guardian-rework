@@ -20,5 +20,5 @@ jobs:
       - name: Publier le jar
         uses: actions/upload-artifact@v4
         with:
-          name: chaosrework-jar
+          name: better-chaos-guardian-jar
           path: addon/build/libs/*.jar

@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.chaostemple.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ChaosIslandFeatureMixin",
+    "ChaosCrystalMixin",
+    "EntityCounterAccessor",
+    "GuardianPartMixin",
+    "GuardianHitboxMixin",
+    "GuardianBeatMixin",
+    "GuardianMotionMixin",
+    "GuardianDeathMixin",
+    "DrakelinSummonMixin"
+  ],
+  "client": [
+    "ChaosCrystalRenderMixin",
+    "LerpAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

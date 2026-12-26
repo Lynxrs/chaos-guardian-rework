@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "ingredients": [
+  {
+   "item": "betterchaosguardian:violet_crystal"
+  },
+  {
+   "item": "betterchaosguardian:violet_crystal"
+  },
+  {
+   "item": "betterchaosguardian:violet_crystal"
+  },
+  {
+   "item": "betterchaosguardian:violet_crystal"
+  },
+  {
+   "item": "minecraft:water_bucket"
+  }
+ ],
+ "result": {
+  "id": "betterchaosguardian:chaos_liquid",
+  "count": 8
+ }
+}

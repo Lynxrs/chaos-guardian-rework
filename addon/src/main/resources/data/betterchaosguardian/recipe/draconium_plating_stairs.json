@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "#  ",
+  "## ",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "betterchaosguardian:draconium_plating"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:draconium_plating_stairs",
+  "count": 4
+ }
+}

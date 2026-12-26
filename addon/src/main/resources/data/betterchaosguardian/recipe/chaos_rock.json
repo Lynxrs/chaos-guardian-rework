@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###",
+  "#o#",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "minecraft:blackstone"
+  },
+  "o": {
+   "item": "draconicevolution:draconium_dust"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:chaos_rock",
+  "count": 8
+ }
+}

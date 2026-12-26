@@ -17,6 +17,9 @@ public interface GuardianFightManagerAccessor {
     @Accessor("bossInfo")
     ShieldedServerBossInfo chaosrework$getBossInfo();
 
+    @org.spongepowered.asm.mixin.gen.Invoker("findAliveCrystals")
+    void chaosrework$findAliveCrystals();
+
     @Accessor("respawnStateTicks")
     void chaosrework$setRespawnStateTicks(int ticks);
 }

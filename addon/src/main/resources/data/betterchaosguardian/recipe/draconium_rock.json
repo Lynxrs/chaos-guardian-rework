@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###",
+  "#o#",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "minecraft:deepslate"
+  },
+  "o": {
+   "item": "draconicevolution:draconium_dust"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:draconium_rock",
+  "count": 8
+ }
+}

@@ -1,5 +1,7 @@
 package com.chaosrework;
 
+import net.minecraft.core.BlockPos;
+import fr.chaostemple.guardian.GuardianMotion.Gesture;
 import com.brandon3055.draconicevolution.entity.guardian.DraconicGuardianEntity;
 import com.brandon3055.draconicevolution.entity.guardian.GuardianProjectileEntity;
 import com.brandon3055.draconicevolution.entity.guardian.GuardianWither;
@@ -42,19 +44,23 @@ public final class SpecialAttacks {
     private static final int VOLLEY_TICKS = 40, VOLLEY_INTERVAL = 4;
     private static final double VOLLEY_SPREAD = 3;
     /** Accélération et vitesse maximale du plongeon (blocs par tick). */
-    private static final double DIVE_ACCELERATION = 0.25, DIVE_MAX_SPEED = 3.5;
+    private static final double DIVE_ACCELERATION = 0.42, DIVE_MAX_SPEED = 4.6;
     /** Décalage horizontal du point de départ du piqué, pour un plongeon en diagonale. */
     private static final double DIVE_OFFSET = 18;
-    /** Hauteur du Gardien au-dessus du cristal du chaos pendant le balayage. */
-    private static final double SWEEP_PERCH = 12;
-    /** Le rayon commence à cette distance du centre et s'arrête sur une paroi plus haute que cette marche. */
-    private static final double SWEEP_START = 3, SWEEP_WALL = 3;
-    private static final double SWEEP_HALF_WIDTH = 0.6;
+    /** Hauteur du Gardien au-dessus de son point bas pendant le balayage. */
+    private static final double SWEEP_PERCH = 11;
+    /** Largeur touchée de part et d'autre de la coupe, hauteur touchée au sol, et temps avant que le sol n'éclate derrière le rayon. */
+    private static final double SWEEP_HALF_WIDTH = 2.2, SWEEP_LOW = 3.4;
+    private static final int SWEEP_ECHO = 14;
+    /** Plus proche et plus loin où passe une coupe, et écart entre deux rayons. */
+    private static final double SWEEP_NEAR = 9, SWEEP_GAP = 11;
     /** Temps minimal entre deux coups d'un rayon ou d'un mur sur un même joueur. */
     private static final int HIT_COOLDOWN = 15;
-    /** Hauteur et durée de la traînée d'un météore. */
-    private static final int METEOR_FALL_TICKS = 12;
-    private static final double METEOR_FALL_SPEED = 2.5;
+    /** Durée de la chute d'un météore ; nuée au-dessus de la cour : hauteur, rayon. */
+    private static final int METEOR_FALL_TICKS = 15;
+    private static final double STORM_HEIGHT = 58, STORM_RADIUS = 36;
+    /** Boules crachées vers le ciel pour ouvrir la tempête, et ticks entre deux. */
+    private static final int STORM_SEEDS = 5, SEED_INTERVAL = 9;
     /** Au-dessus de cette hauteur, un joueur est considéré en vol. */
     private static final double AIRBORNE = 3;
 
@@ -78,9 +84,17 @@ public final class SpecialAttacks {
         Vec3 center = Vec3.ZERO;
         Vec3 from = Vec3.ZERO;
         double speed;
-        double angle;
+        double angle, facing;
         int direction = 1;
+        /** Piqué : durée de la visée, tirée au hasard, et feintes restantes. */
+        int aim, feints;
+        boolean feinted;
+        /** Piqué : de combien il peut reculer pour prendre son élan sans toucher un mur. */
+        double room = 9;
         boolean cuttingFlight;
+        /** Balayage : distance de chaque rayon au centre. Pluie : la grande comète de la fin est tombée. */
+        double[] radii = {};
+        boolean comet;
         final List<Strike> strikes = new ArrayList<>();
         final Set<UUID> hit = new HashSet<>();
         final Map<UUID, Integer> lastHit = new HashMap<>();
@@ -107,10 +121,11 @@ public final class SpecialAttacks {
 
     /** Un météore annoncé : cercle au sol, et à hauteur du joueur s'il vole (top = plus haut point touché). */
     private static final class Strike {
-        final double x, z, ground, top;
+        final double x, z, ground, top, radius;
         int ticks;
 
-        Strike(double x, double z, double ground, double top, int ticks) {
+        Strike(double x, double z, double ground, double top, double radius, int ticks) {
+            this.radius = radius;
             this.x = x;
             this.z = z;
             this.ground = ground;
@@ -136,7 +151,7 @@ public final class SpecialAttacks {
         fight.specials.removeIf(s -> s.done);
         if (!(fight.finalPhase ? Config.FINAL_ATTACKS : Config.CRYSTAL_EVENTS).get()) return;
         int slots = slots(fight);
-        if (active(fight) >= slots || fight.hold == Fight.Hold.STUNNED) return;
+        if (active(fight) >= slots || fight.hold == Fight.Hold.STUNNED || fight.hold == Fight.Hold.AWAKENING) return;
         // Rabaissé, ses attaques au sol suffisent, sauf si le nombre de joueurs permet d'en superposer.
         if (fight.hold == Fight.Hold.LOWERED && (slots < 2 || !fight.pinDone || fight.pinTicks > 0 || fight.holdTicks <= 0)) return;
         // Phase cristaux : l'attaque multi-étapes et le laser des balises passent avant.
@@ -243,16 +258,26 @@ public final class SpecialAttacks {
         if (!FightController.arenaPlayers(level, guardian).contains(target)) return false;
         stopAll(guardian, fight);
         if (kind == Kind.dive || kind == Kind.sweep) FightController.releaseHold(guardian, fight);
-        return start(level, guardian, fight, kind, target);
+        if (kind == Kind.withers) {
+            for (java.util.UUID id : fight.withers) if (level.getEntity(id) instanceof GuardianWither w) w.discard();
+            fight.withers.clear();
+        }
+        forced = true;
+        try {
+            return start(level, guardian, fight, kind, target);
+        } finally {
+            forced = false;
+        }
     }
+
+    /** Une commande lance l'attaque : sans cristal en vie, la toile et la surcharge partent de la place des cristaux. */
+    private static boolean forced;
 
     private static boolean start(ServerLevel level, DraconicGuardianEntity guardian, Fight fight, Kind kind, ServerPlayer target) {
         State s = new State(kind, target.getUUID(), Step.ACTIVE, fight.livePlayers);
         switch (kind) {
-            case meteors -> {
-            }
-            case volley -> {
-            }
+            case meteors -> rain(level, guardian, fight, s, target);
+            case volley -> FightController.ownGesture(guardian, Gesture.VOLLEY, VOLLEY_TICKS, target, null, 0, 0);
             case lock_laser -> s.step = Step.TRACK;
             case arcs -> {
                 s.step = Step.TELEGRAPH;
@@ -261,14 +286,24 @@ public final class SpecialAttacks {
                 Vec3 hub = pillars.remove(0);
                 int count = Math.min(Config.ARCS_COUNT.count(s.players), pillars.size());
                 // Le voisin le plus proche ferme la fuite le long du bord, les autres murs traversent l'île au hasard.
-                for (int i = 0; i < count; i++) s.walls.add(new Vec3[]{hub, pillars.remove(i == 0 ? 0 : FightController.RANDOM.nextInt(pillars.size()))});
-                showWalls(level, s, 0.35, Effect.VIOLET, FightController.seconds(Config.ARCS_WARNING.get()));
+                List<Vec3> all = livePillars(guardian, target);
+                for (int i = 0; i < count; i++) {
+                    Vec3 end = pillars.remove(i == 0 ? 0 : FightController.RANDOM.nextInt(pillars.size()));
+                    // Son bout glisse vers un pilier voisin : la toile se déplace lentement, il faut bouger avec elle.
+                    Vec3 next = all.stream().filter(p -> p != hub && p.distanceTo(end) > 4 && p.distanceTo(end) < 62).skip(FightController.RANDOM.nextInt(2)).findFirst().orElse(end);
+                    s.walls.add(new Vec3[]{hub, end, flat(next.subtract(end)).scale(0.6)});
+                }
+                int warning = Math.max(1, FightController.seconds(Config.ARCS_WARNING.get()));
+                showWalls(level, s, 0.35, Effect.VIOLET, warning);
+                Signs.play(level, Config.ARCS_SIGN, hub, 6f, 1.6f);
+                FightController.gesture(guardian, fight, Gesture.WEAVE, warning, target, null);
             }
             case nova -> {
                 s.step = Step.TELEGRAPH;
                 List<Vec3> pillars = livePillars(guardian, target);
                 if (pillars.isEmpty()) return false;
                 int ticks = Math.max(1, FightController.seconds(Config.NOVA_WARNING.get()));
+                FightController.gesture(guardian, fight, Gesture.GATHER, ticks, null, null);
                 for (Vec3 p : pillars.subList(0, Math.min(Config.NOVA_COUNT.count(s.players), pillars.size()))) {
                     s.waves.add(new Wave(p, new HashSet<>()));
                     Effect.column(level, Effect.nextId(), p.subtract(0, 30, 0), 1, 9, 45, Effect.RED, ticks);
@@ -279,11 +314,13 @@ public final class SpecialAttacks {
             case rift -> {
                 s.center = riftPoint(level, guardian, target, Config.RIFT_BLAST_RADIUS.at(s.players) * 0.7);
                 openRift(level, s);
+                FightController.gesture(guardian, fight, Gesture.TEAR, 40, null, s.center);
             }
             case withers -> {
                 fight.withers.removeIf(id -> !(level.getEntity(id) instanceof GuardianWither w) || !w.isAlive());
                 if (!fight.withers.isEmpty() || Config.MAX_ALIVE_WITHERS.count(s.players) <= 0) return false;
                 FightController.spawnWithers(level, guardian, fight, target.position(), Config.SQUAD_COUNT.count(s.players));
+                FightController.gesture(guardian, fight, Gesture.CALL, 40, target, null);
             }
             case dive -> {
                 if (!overLand(level, guardian, target)) return false;
@@ -291,16 +328,18 @@ public final class SpecialAttacks {
                 Vec3 away = flat(guardian.position().subtract(target.position()));
                 away = away.lengthSqr() < 1 ? new Vec3(1, 0, 0) : away.normalize();
                 double ground = FightController.surface(level, target.getX(), target.getZ());
-                Vec3 top = new Vec3(target.getX(), ground + Config.DIVE_HEIGHT.get(), target.getZ()).add(away.scale(DIVE_OFFSET));
+                Vec3 top = diveFrom(level, guardian, new Vec3(target.getX(), ground, target.getZ()), away);
+                if (top == null) return false;
                 FightController.startHold(level, guardian, fight, Fight.Hold.DIVING, top, Integer.MAX_VALUE);
+                FightController.ownGesture(guardian, Gesture.CLIMB, 300, null, null, 0, 0);
             }
             case sweep -> {
                 s.step = Step.RISE;
-                s.center = Vec3.atBottomCenterOf(guardian.getArenaOrigin());
-                s.angle = FightController.RANDOM.nextDouble() * Math.PI * 2;
+                s.center = Vec3.atBottomCenterOf(guardian.getArenaOrigin()).add(0, fr.chaostemple.arena.Relief.COURT_HEIGHT, 0);
                 s.direction = FightController.RANDOM.nextBoolean() ? 1 : -1;
                 Vec3 low = FightController.lowPoint(level, guardian, s.center.x, s.center.z);
                 FightController.startHold(level, guardian, fight, Fight.Hold.SWEEPING, low.add(0, SWEEP_PERCH, 0), Integer.MAX_VALUE);
+                FightController.ownGesture(guardian, Gesture.CLIMB, 300, null, null, 0, 0);
             }
         }
         fight.specials.add(s);
@@ -342,7 +381,7 @@ public final class SpecialAttacks {
     private static void openRift(ServerLevel level, State s) {
         int ticks = FightController.seconds(Config.RIFT_DURATION.get());
         double blast = Config.RIFT_BLAST_RADIUS.at(s.players);
-        Effect.sphere(level, s.center, 0.5, blast * 0.36, Effect.VIOLET, ticks);
+        Effect.rift(level, s.center, blast * 0.3, blast * 2.2, Effect.VIOLET, ticks);
         boolean grounded = Math.abs(s.center.y - FightController.floor(level, s.center.x, s.center.z, s.center.y)) < 2;
         Effect.zone(level, Effect.nextId(), s.center.subtract(0, grounded ? 1.5 : 0, 0), blast, 0, Math.PI, 0, 1, grounded, Effect.VIOLET, ticks, Effect.FLAT);
         Signs.play(level, Config.RIFT_SIGN, s.center, 5f, 0.6f);
@@ -389,49 +428,111 @@ public final class SpecialAttacks {
     // Pluie du Chaos
     // =====================================================================
 
+    /** Où se forme la nuée. */
+    private static Vec3 storm(ServerLevel level, DraconicGuardianEntity guardian) {
+        BlockPos o = guardian.getArenaOrigin();
+        return new Vec3(o.getX() + 0.5, o.getY() + fr.chaostemple.arena.Relief.COURT_HEIGHT + STORM_HEIGHT, o.getZ() + 0.5);
+    }
+
+    /** Il crache vers le ciel pour ouvrir la tempête, puis la mène d'un geste d'aile, tourné vers quelqu'un. */
+    private static void rain(ServerLevel level, DraconicGuardianEntity guardian, Fight fight, State s, ServerPlayer target) {
+        int seeds = STORM_SEEDS * SEED_INTERVAL + 6, left = FightController.seconds(Config.METEOR_DURATION.get()) + FightController.seconds(Config.METEOR_WARNING.get()) * 2 + seeds - s.ticks;
+        if (left < 20 || fight.phaseGesture || fight.hold != Fight.Hold.NONE || fight.attack != null) return;
+        if (s.ticks < seeds) FightController.ownGesture(guardian, Gesture.RAIN, seeds, null, null, SEED_INTERVAL, 0);
+        else FightController.ownGesture(guardian, Gesture.COMMAND, left, target, null, 0, 0);
+    }
+
+    private static void strike(ServerLevel level, DraconicGuardianEntity guardian, State s, double x, double z, double near, double radius, int warning) {
+        boolean land = FightController.solidGround(level, x, z, guardian.getArenaOrigin());
+        double ground = land ? FightController.floor(level, x, z, near) : near;
+        Strike strike = new Strike(x, z, ground, Math.max(ground, near), radius, warning);
+        s.strikes.add(strike);
+        Effect.circle(level, new Vec3(x, ground, z), radius, land, Effect.RED, warning);
+        if (strike.top > ground + AIRBORNE) Effect.circle(level, new Vec3(x, strike.top, z), radius, false, Effect.RED, warning);
+    }
+
     private static void tickMeteors(ServerLevel level, DraconicGuardianEntity guardian, Fight fight, State s) {
-        int duration = FightController.seconds(Config.METEOR_DURATION.get());
-        int interval = Math.max(1, FightController.seconds(Config.METEOR_INTERVAL.at(s.players)));
+        int seeds = STORM_SEEDS * SEED_INTERVAL + 6, duration = FightController.seconds(Config.METEOR_DURATION.get()), warning = Math.max(1, FightController.seconds(Config.METEOR_WARNING.get()));
+        int interval = Math.max(1, FightController.seconds(Config.METEOR_INTERVAL.at(s.players))), t = s.ticks - seeds;
         double radius = Config.METEOR_RADIUS.at(s.players);
-        if (s.ticks <= duration && (s.ticks - 1) % interval == 0) {
-            int warning = Math.max(1, FightController.seconds(Config.METEOR_WARNING.get()));
-            for (ServerPlayer p : FightController.arenaPlayers(level, guardian)) {
-                // Le premier vise le joueur lui-même, les suivants tombent autour de lui.
-                double spread = s.ticks == 1 ? 0 : FightController.RANDOM.nextDouble() * (radius + 1);
-                double angle = FightController.RANDOM.nextDouble() * Math.PI * 2;
-                double x = p.getX() + Math.cos(angle) * spread, z = p.getZ() + Math.sin(angle) * spread;
-                boolean land = FightController.solidGround(level, x, z, guardian.getArenaOrigin());
-                double ground = land ? FightController.floor(level, x, z, p.getY()) : p.getY();
-                Strike strike = new Strike(x, z, ground, Math.max(ground, p.getY()), warning);
-                s.strikes.add(strike);
-                Effect.circle(level, new Vec3(x, ground, z), radius, land, Effect.RED, warning);
-                if (strike.top > ground + AIRBORNE) Effect.circle(level, new Vec3(x, strike.top, z), radius, false, Effect.RED, warning);
+        Vec3 cloud = storm(level, guardian);
+        if (s.ticks == 1) Effect.storm(level, Effect.nextId(), cloud, STORM_RADIUS, Effect.ORANGE, seeds + duration + warning * 2 + 30);
+        if (t <= 0) { // les semences montent dans la nuée
+            if (s.ticks % SEED_INTERVAL == 4 && s.ticks / SEED_INTERVAL < STORM_SEEDS) {
+                Vec3 head = FightController.head(guardian);
+                double f = FightController.RANDOM.nextDouble() * Math.PI * 2;
+                Vec3 up = cloud.add(Math.cos(f) * 9, 0, Math.sin(f) * 9);
+                Effect.meteor(level, head, up, 1.7, Effect.ORANGE, 12);
+                Effect.blast(level, head, 3, Effect.ORANGE, 7);
+                Signs.play(level, Config.BREATH_SIGN, head, 8f, 0.8f + 0.08f * s.shots++);
+            }
+            return;
+        }
+        if (t <= duration && (t - 1) % interval == 0) {
+            int shot = (t - 1) / interval;
+            List<ServerPlayer> all = FightController.arenaPlayers(level, guardian);
+            // Toutes les trois salves, il se tourne vers quelqu'un d'autre.
+            if (shot % 3 == 0 && !all.isEmpty()) rain(level, guardian, fight, s, all.get(shot / 3 % all.size()));
+            for (ServerPlayer p : all) {
+                if (shot % 4 == 3) {
+                    // Couronne : un cercle se referme autour de lui, avec une seule porte.
+                    int n = 7, gate = FightController.RANDOM.nextInt(n);
+                    double turn = FightController.RANDOM.nextDouble() * Math.PI, far = radius * 2.1 + 1.5;
+                    for (int i = 0; i < n; i++) {
+                        double f = turn + Math.PI * 2 * i / n;
+                        if (i != gate) strike(level, guardian, s, p.getX() + Math.cos(f) * far, p.getZ() + Math.sin(f) * far, p.getY(), radius, warning + i);
+                    }
+                    strike(level, guardian, s, p.getX(), p.getZ(), p.getY(), radius, warning + 12);
+                    continue;
+                }
+                // Le premier vise le joueur lui-même, les suivants tombent là où il va, puis autour de lui.
+                Vec3 lead = shot % 4 == 1 ? flat(p.getKnownMovement()).scale(warning * 0.7) : Vec3.ZERO;
+                if (lead.length() > 9) lead = lead.normalize().scale(9);
+                double spread = shot == 0 || shot % 4 == 1 ? 0 : FightController.RANDOM.nextDouble() * (radius + 1), angle = FightController.RANDOM.nextDouble() * Math.PI * 2;
+                strike(level, guardian, s, p.getX() + lead.x + Math.cos(angle) * spread, p.getZ() + lead.z + Math.sin(angle) * spread, p.getY(), radius, warning);
+            }
+        }
+        if (t > duration && !s.comet) {
+            // La nuée se vide d'un coup : une comète énorme, longtemps annoncée.
+            s.comet = true;
+            ServerPlayer target = FightController.player(level, s.target);
+            if (target == null) target = FightController.arenaPlayers(level, guardian).stream().findFirst().orElse(null);
+            if (target != null) {
+                strike(level, guardian, s, target.getX(), target.getZ(), target.getY(), Math.min(10, radius * 2.8), warning * 2);
+                Signs.play(level, Config.DIVE_SIGN, target.position(), 8f, 0.5f);
             }
         }
         for (Strike strike : s.strikes) {
             Vec3 ground = new Vec3(strike.x, strike.ground, strike.z);
+            boolean big = strike.radius > radius + 0.1;
+            int fall = big ? METEOR_FALL_TICKS + 9 : METEOR_FALL_TICKS;
             if (--strike.ticks > 0) {
-                if (strike.ticks == METEOR_FALL_TICKS) {
-                    Effect.beam(level, Effect.nextId(), ground.add(0, 60, 0), ground, null, null, 0.4, 1.6, Effect.ORANGE, METEOR_FALL_TICKS);
-                }
-                if (strike.ticks <= METEOR_FALL_TICKS) {
-                    Signs.burst(level, Config.METEOR_SIGN, ground.add(0, strike.ticks * METEOR_FALL_SPEED, 0), 14, 0.4, 0.02);
+                if (strike.ticks == Math.min(fall, warning - 1)) {
+                    // Il tombe de la nuée, un peu de biais, en venant de son oeil.
+                    Vec3 lean = flat(cloud.subtract(ground));
+                    lean = lean.length() < 1 ? new Vec3(8, 0, 5) : lean.normalize().scale(Math.min(16, lean.length()));
+                    Effect.meteor(level, new Vec3(ground.x + lean.x, Math.max(cloud.y, ground.y + 40), ground.z + lean.z), ground, strike.radius * (big ? 0.72 : 0.62), Effect.ORANGE, strike.ticks);
                 }
                 continue;
             }
-            Signs.burst(level, Config.SHOCKWAVE_SIGN, ground.add(0, 0.5, 0), 4, radius / 3, 0);
-            Signs.burst(level, Config.METEOR_SIGN, ground.add(0, 0.5, 0), 25, radius / 3, 0.15);
-            Effect.sphere(level, ground, 0.5, radius, Effect.ORANGE, 7);
-            Signs.play(level, Config.METEOR_SIGN, ground, 2f, 1.2f);
+            Signs.burst(level, Config.SHOCKWAVE_SIGN, ground.add(0, 0.5, 0), 4, strike.radius / 3, 0);
+            Signs.burst(level, Config.METEOR_SIGN, ground.add(0, 0.5, 0), 25, strike.radius / 3, 0.15);
+            Effect.blast(level, ground.add(0, 0.4, 0), strike.radius * 1.25, Effect.ORANGE, big ? 18 : 12);
+            if (strike.top <= strike.ground + AIRBORNE) Effect.cracks(level, ground, strike.radius * (big ? 1.5 : 1), Effect.ORANGE, big ? 90 : 45);
+            if (big) {
+                Effect.ring(level, ground, 1, strike.radius * 2.2, 1, Effect.ORANGE, 14);
+                Arena.smash(level, guardian, ground, strike.radius * 0.8, 9);
+            }
+            Signs.play(level, big ? Config.SHOCKWAVE_EDGE_SIGN : Config.METEOR_SIGN, ground, big ? 10f : 2f, big ? 0.5f : 1.2f);
             for (ServerPlayer p : FightController.arenaPlayers(level, guardian)) {
                 double dx = p.getX() - strike.x, dz = p.getZ() - strike.z;
-                if (dx * dx + dz * dz <= radius * radius && p.getY() >= strike.ground - 1.5 && p.getY() <= strike.top + radius) {
-                    hurt(level, guardian, p, Config.METEOR_DAMAGE.at(s.players));
+                if (dx * dx + dz * dz <= strike.radius * strike.radius && p.getY() >= strike.ground - 1.5 && p.getY() <= strike.top + strike.radius) {
+                    hurt(level, guardian, p, Config.METEOR_DAMAGE.at(s.players) * (big ? 1.8 : 1));
                 }
             }
         }
         s.strikes.removeIf(strike -> strike.ticks <= 0);
-        if (s.ticks > duration && s.strikes.isEmpty()) finish(guardian, fight, s);
+        if (t > duration && s.comet && s.strikes.isEmpty()) finish(guardian, fight, s);
     }
 
     // =====================================================================
@@ -441,37 +542,77 @@ public final class SpecialAttacks {
     private static void tickDive(ServerLevel level, DraconicGuardianEntity guardian, Fight fight, State s) {
         switch (s.step) {
             case RISE -> {
+                ServerPlayer mark = FightController.player(level, s.target);
+                // Dès qu'il approche de son point, il se tourne vers sa proie : il est en face avant de viser.
+                if (mark != null && fight.holdPoint != null && guardian.position().distanceTo(fight.holdPoint) < 22) FightController.turnTo(guardian, fight, mark.position(), 8);
                 if (!fight.holdArrived) return;
                 ServerPlayer target = FightController.player(level, s.target);
                 if (target == null || !overLand(level, guardian, target)) {
                     finish(guardian, fight, s);
                     return;
                 }
-                s.center = FightController.lowPoint(level, guardian, target.getX(), target.getZ());
+                s.center = impact(level, guardian, target.getX(), target.getZ());
                 s.from = guardian.position();
                 fight.holdPoint = null; // à partir d'ici, c'est le piqué qui déplace le Gardien
                 step(s, Step.MARK);
-                int ticks = Math.max(1, FightController.seconds(Config.DIVE_WARNING.get())) + diveTicks(s.from.distanceTo(s.center));
-                Effect.circle(level, s.center, Config.DIVE_RADIUS.at(s.players), true, Effect.RED, ticks);
-                Effect.beam(level, Effect.nextId(), s.from, s.center, guardian, null, 0.5, 1.5, Effect.RED, ticks);
+                s.room = room(level, guardian, s.from, flat(s.from.subtract(s.center)));
+                // Jamais la même durée, et parfois une feinte : on ne peut plus esquiver au rythme.
+                s.aim = Math.max(8, (int) (FightController.seconds(Config.DIVE_WARNING.get()) * (0.75 + FightController.RANDOM.nextDouble() * 0.85)));
+                s.feints = FightController.RANDOM.nextInt(3) == 0 ? 1 : 0;
+                s.cuttingFlight = true;
+                FightController.ownGesture(guardian, Gesture.STOOP, s.aim, target, null, 0, 0);
                 Signs.play(level, Config.DIVE_SIGN, s.from, 8f, 1.3f);
                 Signs.play(level, Config.DIVE_SIGN, s.center, 3f, 1.3f);
             }
             case MARK -> {
-                pin(guardian, s.from, s.center);
-                if (s.ticks % 4 == 0) {
-                    double r = Config.DIVE_RADIUS.at(s.players);
-                    FightController.groundRing(level, Config.DIVE_SIGN, s.center, r, Mth.clamp((int) (r * 8), 16, 80), 0.15);
-                    Signs.line(level, Config.DIVE_SIGN, s.from, s.center, 1.5);
+                FightController.cutFlight(level, guardian, fight, true);
+                ServerPlayer target = FightController.player(level, s.target);
+                double wind = Mth.clamp((double) s.ticks / s.aim, 0, 1), r = Config.DIVE_RADIUS.at(s.players);
+                // La cible suit le joueur presque jusqu'au bout, en visant un peu devant lui.
+                if (target != null && s.ticks < s.aim - 3 && overLand(level, guardian, target)) {
+                    Vec3 lead = flat(target.getKnownMovement()).scale(6);
+                    if (lead.length() > 5) lead = lead.normalize().scale(5);
+                    Vec3 goal = impact(level, guardian, target.getX() + lead.x, target.getZ() + lead.z);
+                    if (Config.AVOID_ARENA.get() && !Airspace.of(level, guardian.getArenaOrigin()).clear(s.from, goal, 5, 1)) goal = s.center;
+                    s.center = s.center.add(goal.subtract(s.center).scale(0.3));
                 }
-                if (s.ticks >= FightController.seconds(Config.DIVE_WARNING.get())) step(s, Step.DIVE);
+                // Il prend son élan : il recule et remonte avant de tomber.
+                Vec3 back = flat(s.from.subtract(s.center));
+                back = back.lengthSqr() < 1 ? Vec3.ZERO : back.normalize();
+                double pull = wind * wind * (3 - 2 * wind);
+                double dip = s.feinted ? 5 * Math.pow(Math.sin(Math.PI * Math.min(1, s.ticks / 13.0)), 2) : 0; // la feinte : il plonge un peu, puis se reprend
+                pin(guardian, s.from.add(back.scale(s.room * pull)).add(0, 7 * pull - dip, 0), null);
+                double fx = s.center.x - guardian.getX(), fz = s.center.z - guardian.getZ();
+                float facing = (float) Math.toDegrees(Math.atan2(fx, -fz)), off = Math.abs(Mth.wrapDegrees(facing - guardian.getYRot()));
+                if (fx * fx + fz * fz > 9) guardian.setYRot(Mth.approachDegrees(guardian.getYRot(), facing, Math.max(4, off / Math.max(2, s.aim - s.ticks - 3))));
+                Vec3 ground = new Vec3(s.center.x, FightController.surface(level, s.center.x, s.center.z), s.center.z);
+                if (s.ticks % 2 == 0) {
+                    Effect.zone(level, Effect.slot(guardian, 62), ground, r, 0, Math.PI, wind, Math.min(1, wind + 2.0 / s.aim), true, Effect.RED, 6, Effect.FLAT);
+                    Effect.sight(level, Effect.slot(guardian, 63), guardian.position(), s.center, guardian, null, 0.3 + 0.7 * wind, 0.3 + 0.7 * wind, Effect.RED, 6);
+                }
+                if (s.ticks % 4 == 0) FightController.groundRing(level, Config.DIVE_SIGN, s.center, r, Mth.clamp((int) (r * 8), 16, 80), 0.15);
+                if (s.ticks >= s.aim && s.feints > 0) {
+                    // Feinte : un sursaut, puis il vise de nouveau.
+                    s.feints--;
+                    s.from = guardian.position();
+                    s.feinted = true;
+                    s.aim = 12 + FightController.RANDOM.nextInt(10);
+                    s.ticks = 0;
+                    Signs.play(level, Config.DIVE_SIGN, guardian.position(), 8f, 0.8f);
+                    FightController.ownGesture(guardian, Gesture.STOOP, s.aim, target, null, 0, 0);
+                } else if (s.ticks >= s.aim) {
+                    step(s, Step.DIVE);
+                    Effect.circle(level, ground, r, true, Effect.RED, diveTicks(guardian.position().distanceTo(s.center)) + 2);
+                    Signs.play(level, Config.DIVE_SIGN, guardian.position(), 10f, 1.6f);
+                    FightController.ownGesture(guardian, Gesture.DIVE, 80, null, null, diveTicks(guardian.position().distanceTo(s.center)), 0);
+                }
             }
             case DIVE -> {
                 s.speed = Math.min(DIVE_MAX_SPEED, s.speed + DIVE_ACCELERATION);
                 Vec3 left = s.center.subtract(guardian.position());
                 boolean landed = left.length() <= s.speed;
                 Vec3 pos = landed ? s.center : guardian.position().add(left.normalize().scale(s.speed));
-                pin(guardian, pos, s.center);
+                pin(guardian, pos, null); // cap verrouillé au départ : il tombe droit, sans jamais tourner
                 Signs.burst(level, Config.DIVE_SIGN, pos, 6, 1.5, 0.02);
                 double r = Config.DIVE_RADIUS.at(s.players);
                 for (ServerPlayer p : FightController.arenaPlayers(level, guardian)) {
@@ -483,7 +624,13 @@ public final class SpecialAttacks {
                 if (!landed) return;
                 Signs.burst(level, Config.SHOCKWAVE_SIGN, pos.subtract(0, 2, 0), 12, r / 2, 0);
                 Signs.play(level, Config.SHOCKWAVE_EDGE_SIGN, pos, 8f, 0.5f);
-                Effect.sphere(level, pos.subtract(0, 2, 0), 1, r * 1.3, Effect.ORANGE, 8);
+                Vec3 floor = new Vec3(pos.x, FightController.surface(level, pos.x, pos.z), pos.z);
+                Effect.blast(level, floor.add(0, 0.6, 0), r * 1.6, Effect.ORANGE, 14);
+                Effect.cracks(level, floor, r * 2.1, Effect.ORANGE, 90);
+                Effect.blast(level, floor.add(0, 1.2, 0), r * 1.1, Effect.RED, 9);
+                Arena.smash(level, guardian, floor, r + 3.5, 9);
+                fr.chaostemple.guardian.GuardianMotion.stand(guardian, FightController.footing(level, guardian));
+                FightController.ownGesture(guardian, Gesture.LAND, 50, null, null, 0, 0);
                 if (Config.DIVE_SHOCKWAVE.get() > r) {
                     GroundAttack wave = new GroundAttack(GroundAttack.Kind.shockwave, GroundAttack.Stage.ACTIVE, 0);
                     wave.cutsFlight = false;
@@ -498,9 +645,49 @@ public final class SpecialAttacks {
             }
             default -> {
                 pin(guardian, s.center, null);
-                if (fight.attack == null && s.ticks >= 20) finish(guardian, fight, s);
+                if (fight.attack == null && s.ticks >= 42) finish(guardian, fight, s);
             }
         }
+    }
+
+    /** Place derrière lui pour l'élan, son bassin et sa queue compris. */
+    private static double room(ServerLevel level, DraconicGuardianEntity guardian, Vec3 from, Vec3 away) {
+        if (!Config.AVOID_ARENA.get() || away.lengthSqr() < 1) return 9;
+        Airspace air = Airspace.of(level, guardian.getArenaOrigin());
+        Vec3 back = away.normalize();
+        for (double d = 9; d > 0; d -= 1.5) {
+            boolean clear = true;
+            for (double r = 4; r <= 18 && clear; r += 3.5) {
+                Vec3 p = from.add(back.scale(d + r));
+                clear = air.highest(p.x, p.z, 3) + 2 < from.y;
+            }
+            if (clear) return d;
+        }
+        return 0;
+    }
+
+    /** Point de chute : au plus près de là, où son corps tient sans traverser un mur. */
+    private static Vec3 impact(ServerLevel level, DraconicGuardianEntity guardian, double x, double z) {
+        Vec3 spot = FightController.clearSpot(level, guardian, x, z, 20);
+        return FightController.lowPoint(level, guardian, spot.x, spot.z);
+    }
+
+    /** D'où plonger : du côté où il se trouve si rien ne gêne, sinon du premier côté dégagé ; null si tout est bouché. */
+    private static Vec3 diveFrom(ServerLevel level, DraconicGuardianEntity guardian, Vec3 ground, Vec3 away) {
+        Vec3 goal = impact(level, guardian, ground.x, ground.z), first = null, open = null;
+        double base = Math.atan2(away.z, away.x);
+        Airspace air = Airspace.of(level, guardian.getArenaOrigin());
+        for (int i = 0; i < 12; i++) {
+            double f = base + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * Math.PI / 6;
+            Vec3 top = new Vec3(goal.x + Math.cos(f) * DIVE_OFFSET, ground.y + Config.DIVE_HEIGHT.get(), goal.z + Math.sin(f) * DIVE_OFFSET);
+            if (first == null) first = top;
+            if (!Config.AVOID_ARENA.get()) return first;
+            if (air.tight(top.x, top.z) > top.y || !air.clear(top, goal, 6, 1) || room(level, guardian, top, top.subtract(goal).multiply(1, 0, 1)) < 3) continue;
+            // Une fois au sol, sa queue s'étend du côté d'où il vient.
+            if (FightController.bodyHits(level, guardian, goal, f + Math.PI) == 0) return top;
+            if (open == null) open = top;
+        }
+        return open;
     }
 
     /** Durée du plongeon sur cette distance (même calcul que l'étape DIVE). */
@@ -530,14 +717,18 @@ public final class SpecialAttacks {
                 int track = Math.max(1, FightController.seconds(Config.LOCK_TRACK.get()));
                 Vec3 to = target.getBoundingBox().getCenter();
                 if (s.ticks == 1) {
-                    s.effect = Effect.beam(level, Effect.nextId(), head, to, guardian, target, 0.12, 0.35, Effect.GOLD, track + 2);
+                    s.effect = Effect.sight(level, Effect.nextId(), head, to, guardian, target, 0.12, 0.35, Effect.GOLD, track + 2);
+                    Effect.orb(level, Effect.nextId(), guardian, 0.15, 0.5, Effect.GOLD, track);
+                    FightController.gesture(guardian, fight, Gesture.AIM, track + 10, target, null);
                     Signs.play(level, Config.LOCK_SIGN, target.position(), 1.5f, 1.6f);
                 }
                 if (s.ticks < track) return;
                 s.center = to;
                 step(s, Step.LOCK);
                 int delay = Math.max(1, FightController.seconds(Config.LOCK_DELAY.get()));
-                Effect.beam(level, s.effect, head, lockEnd(level, guardian, head, to), guardian, null, 0.5, 0.9, Effect.RED, delay);
+                Effect.sight(level, s.effect, head, lockEnd(level, guardian, head, to), guardian, null, 0.5, 0.9, Effect.RED, delay);
+                Effect.orb(level, Effect.nextId(), guardian, 0.5, 1.2, Effect.RED, delay);
+                FightController.gesture(guardian, fight, Gesture.LOCK, delay + 4, null, to);
                 Effect.zone(level, Effect.nextId(), to.subtract(0, to.y - target.getY(), 0), Math.max(1.5, Config.LOCK_WIDTH.get()), 0, Math.PI, 0, 1, false, Effect.RED, delay);
                 Signs.play(level, Config.BEACON_SIGN, target.position(), 2f, 2f);
             }
@@ -546,8 +737,9 @@ public final class SpecialAttacks {
                 step(s, Step.FIRE);
                 Vec3 end = lockEnd(level, guardian, head, s.center);
                 double width = Config.LOCK_WIDTH.get();
-                Effect.beam(level, s.effect, head, end, null, null, width * 1.6, 0.1, Effect.MAGENTA, LOCK_FIRE_TICKS);
-                Effect.sphere(level, end, 0.5, 2.5, Effect.MAGENTA, LOCK_FIRE_TICKS);
+                Effect.beam(level, s.effect, head, end, null, width * 1.6, 0.1, Effect.MAGENTA, LOCK_FIRE_TICKS);
+                Effect.blast(level, end, 3.2, Effect.MAGENTA, 12);
+                FightController.gesture(guardian, fight, Gesture.FIRE, 14, null, s.center);
                 Signs.burst(level, Config.SHOCKWAVE_SIGN, end, 4, 1, 0);
                 Signs.burst(level, Config.LOCK_FIRE_SIGN, end, 1, 0, 0);
                 Signs.play(level, Config.LOCK_FIRE_SIGN, s.center, 3f, 1.4f);
@@ -588,14 +780,18 @@ public final class SpecialAttacks {
         List<Vec3> list = new ArrayList<>();
         if (guardian.getFightManager() == null) return list;
         guardian.getFightManager().getCrystals().stream().filter(c -> c.isAlive()).forEach(c -> list.add(c.position()));
+        if (forced && list.size() < 2) {
+            list.clear();
+            guardian.getFightManager().getCrystalPositions().forEach(p -> list.add(Vec3.atBottomCenterOf(p.above())));
+        }
         list.sort(Comparator.comparingDouble(p -> flat(p.subtract(target.position())).lengthSqr()));
         return list;
     }
 
     private static void showWalls(ServerLevel level, State s, double alpha, int color, int ticks) {
         for (Vec3[] wall : s.walls) {
-            Effect.curtain(level, wall[0], wall[1], Config.ARCS_HEIGHT.get(), alpha, color, Math.max(1, ticks));
-            Effect.beam(level, Effect.nextId(), wall[0], wall[1], null, null, 0.4, 0.4, color, Math.max(1, ticks));
+            Effect.curtain(level, wall[0], wall[1], alpha < 0.6 ? Vec3.ZERO : wall[2], Config.ARCS_HEIGHT.get(), alpha, color, Math.max(1, ticks));
+            if (alpha < 0.6) Effect.sight(level, Effect.nextId(), wall[0], wall[1], null, null, 0.35, 0.35, color, Math.max(1, ticks));
         }
     }
 
@@ -604,18 +800,23 @@ public final class SpecialAttacks {
             if (s.ticks < FightController.seconds(Config.ARCS_WARNING.get())) return;
             step(s, Step.ACTIVE);
             showWalls(level, s, 1, Effect.MAGENTA, FightController.seconds(Config.ARCS_DURATION.get()));
+            FightController.gesture(guardian, fight, Gesture.BURST, 36, null, null);
             for (Vec3[] wall : s.walls) Signs.play(level, Config.ARCS_SIGN, wall[0].add(wall[1]).scale(0.5), 6f, 0.8f);
             return;
         }
+        double slide = (double) s.ticks / Math.max(1, FightController.seconds(Config.ARCS_DURATION.get()));
+        double court = guardian.getArenaOrigin().getY() + fr.chaostemple.arena.Relief.COURT_HEIGHT;
         for (ServerPlayer p : FightController.arenaPlayers(level, guardian)) {
             Integer last = s.lastHit.get(p.getUUID());
             if (last != null && s.ticks - last < HIT_COOLDOWN) continue;
-            double height = p.getY() - FightController.surface(level, p.getX(), p.getZ());
-            if (height < -2 || height > Config.ARCS_HEIGHT.get()) continue;
+            // Le mur va du sol jusqu'au-dessus des tours : on ne saute pas par-dessus, on ne passe pas non plus en volant.
+            if (p.getY() < court - 15 || p.getY() > s.walls.get(0)[0].y + Config.ARCS_HEIGHT.get()) continue;
             for (Vec3[] wall : s.walls) {
-                Vec3 along = flat(wall[1].subtract(wall[0])), rel = flat(p.position().subtract(wall[0]));
+                Vec3 along = flat(wall[1].add(wall[2].scale(slide)).subtract(wall[0])), rel = flat(p.position().subtract(wall[0]));
                 double t = Mth.clamp(rel.dot(along) / Math.max(1e-6, along.lengthSqr()), 0, 1);
                 if (rel.subtract(along.scale(t)).length() > ARC_HALF_WIDTH) continue;
+                double end = along.length() * Math.min(t, 1 - t);
+                if (end < 6 && p.getY() > wall[0].y - 4) continue; // debout sur une des deux tours
                 s.lastHit.put(p.getUUID(), s.ticks);
                 hurt(level, guardian, p, Config.ARCS_DAMAGE.at(s.players));
                 Signs.burst(level, Config.ARCS_SIGN, p.position().add(0, 1, 0), 30, 0.5, 0.3);
@@ -631,9 +832,10 @@ public final class SpecialAttacks {
         if (s.step == Step.TELEGRAPH) {
             if (s.ticks < FightController.seconds(Config.NOVA_WARNING.get())) return;
             step(s, Step.ACTIVE);
+            FightController.gesture(guardian, fight, Gesture.BURST, 36, null, null);
             for (Wave w : s.waves) {
                 Effect.ring(level, w.center, 0, radius, 1.4, Effect.RED, (int) Math.ceil(radius / speed));
-                Effect.sphere(level, w.center, 1, 8, Effect.RED, 8);
+                Effect.blast(level, w.center, 9, Effect.RED, 14);
                 Signs.play(level, Config.SHOCKWAVE_EDGE_SIGN, w.center, 8f, 0.6f);
             }
             return;
@@ -653,6 +855,13 @@ public final class SpecialAttacks {
     // Salve (Gardien rabaissé)
     // =====================================================================
 
+    /** Durée du vol d'une boule de feu sur cette distance : elle part doucement et accélère jusqu'à deux blocs par tick. */
+    private static int flight(double distance) {
+        int t = 0;
+        for (double speed = 0.1; distance > 0 && t < 80; t++, speed = (speed + 0.1) * 0.95) distance -= speed;
+        return t;
+    }
+
     private static void tickVolley(ServerLevel level, DraconicGuardianEntity guardian, Fight fight, State s) {
         ServerPlayer target = FightController.player(level, s.target);
         if (target == null || s.ticks > VOLLEY_TICKS) {
@@ -661,13 +870,17 @@ public final class SpecialAttacks {
         }
         if (s.ticks % VOLLEY_INTERVAL != 0) return;
         var random = FightController.RANDOM;
-        Vec3 head = FightController.head(guardian).add(0, 1, 0);
+        Vec3 head = FightController.head(guardian);
         Vec3 aim = target.position().add((random.nextDouble() - 0.5) * 2 * VOLLEY_SPREAD, 0.5, (random.nextDouble() - 0.5) * 2 * VOLLEY_SPREAD);
         Vec3 dir = aim.subtract(head);
         // Mêmes portée et puissance que les boules de feu de DE (BombardPlayerPhase).
         GuardianProjectileEntity ball = new GuardianProjectileEntity(level, guardian, dir.x, dir.y, dir.z, aim, 25, 15);
         ball.moveTo(head.x, head.y, head.z, 0, 0);
         level.addFreshEntity(ball);
+        Effect.blast(level, head, 2.6, s.shots++ % 2 == 0 ? Effect.ORANGE : Effect.MAGENTA, 7);
+        // Où elle va tomber : le temps du vol, on peut encore s'écarter.
+        double ground = FightController.floor(level, aim.x, aim.z, aim.y);
+        if (Math.abs(ground - aim.y) < 3) Effect.circle(level, new Vec3(aim.x, ground, aim.z), 3.2, true, Effect.ORANGE, flight(dir.length()));
         Signs.play(level, Config.BREATH_SIGN, head, 6f, 1.2f);
     }
 
@@ -687,9 +900,19 @@ public final class SpecialAttacks {
         return new Vec3(x, y, z);
     }
 
+    /** La faille attire de plus loin qu'avant ; la force au bord reste faible. */
+    private static final double RIFT_REACH = 1.7;
+
+    private static boolean walled(ServerLevel level, ServerPlayer p, Vec3 dir) {
+        BlockPos ahead = BlockPos.containing(p.getX() + dir.x * 0.9, p.getY() + 0.1, p.getZ() + dir.z * 0.9);
+        return !level.getBlockState(ahead).getCollisionShape(level, ahead).isEmpty() || !level.getBlockState(ahead.above()).getCollisionShape(level, ahead.above()).isEmpty();
+    }
+
     private static void tickRift(ServerLevel level, DraconicGuardianEntity guardian, Fight fight, State s) {
         int duration = FightController.seconds(Config.RIFT_DURATION.get());
-        double reach = Config.RIFT_PULL_RADIUS.at(s.players), blast = Config.RIFT_BLAST_RADIUS.at(s.players);
+        double reach = Config.RIFT_PULL_RADIUS.at(s.players) * RIFT_REACH, blast = Config.RIFT_BLAST_RADIUS.at(s.players);
+        // Elle arrache les murs autour d'elle, de plus en plus loin : on ne reste pas coincé derrière.
+        if (s.ticks % 10 == 0 && s.ticks <= duration) Arena.smash(level, guardian, new Vec3(s.center.x, FightController.floor(level, s.center.x, s.center.z, s.center.y), s.center.z), 3 + (blast + 5) * s.ticks / duration, 9);
         if (s.ticks < duration) {
             for (ServerPlayer p : FightController.arenaPlayers(level, guardian)) {
                 Vec3 to = s.center.subtract(p.getBoundingBox().getCenter());
@@ -700,6 +923,8 @@ public final class SpecialAttacks {
                 double strength = Config.RIFT_PULL.at(s.players) * (1 - 0.6 * d / reach);
                 // En l'air le frottement est bien plus faible : sans cette réduction, on ne pourrait pas s'échapper en volant.
                 Vec3 push = p.onGround() ? flat(to).normalize().scale(strength) : to.scale(strength * 0.35 / d);
+                // Un mur entre lui et la faille : il est soulevé par-dessus.
+                if (p.onGround() && s.ticks % 5 == 0 && walled(level, p, flat(to).normalize())) push = push.add(0, 0.62, 0);
                 Impulse.send(p, push);
             }
             double progress = (double) s.ticks / duration;
@@ -717,7 +942,7 @@ public final class SpecialAttacks {
             return;
         }
         Signs.burst(level, Config.SHOCKWAVE_SIGN, s.center, 20, blast / 2.5, 0);
-        Effect.sphere(level, s.center, 1, blast, Effect.VIOLET, 8);
+        Effect.blast(level, s.center, blast * 1.1, Effect.VIOLET, 14);
         Signs.burst(level, Config.RIFT_SIGN, s.center, 120, blast / 3, 0.3);
         Signs.play(level, Config.SHOCKWAVE_EDGE_SIGN, s.center, 8f, 0.6f);
         for (ServerPlayer p : FightController.arenaPlayers(level, guardian)) {
@@ -730,88 +955,102 @@ public final class SpecialAttacks {
     // Balayage chaotique
     // =====================================================================
 
+    /**
+     * La Faux du Chaos : suspendu au-dessus de l'oeil, il fauche la cour d'un grand coup de tête, dans un sens puis dans l'autre. Le rayon
+     * suit des arcs annoncés au sol, chacun à sa distance ; derrière lui, la cicatrice éclate un instant plus tard. Une ruine en protège.
+     */
     private static void tickSweep(ServerLevel level, DraconicGuardianEntity guardian, Fight fight, State s) {
         if (s.step == Step.RISE) {
-            if (fight.holdArrived) {
-                s.from = guardian.position();
-                step(s, Step.TELEGRAPH);
-                Signs.play(level, Config.SWEEP_SIGN, s.center, 8f, 0.7f);
-                showArms(level, s, false);
-            }
+            if (!fight.holdArrived) return;
+            s.from = guardian.position();
+            fight.holdPoint = null;
+            nextCut(level, guardian, s, FightController.seconds(Config.SWEEP_WARNING.get()));
             return;
         }
-        pin(guardian, s.from, null);
-        boolean active = s.step == Step.ACTIVE;
-        int warning = FightController.seconds(Config.SWEEP_WARNING.get());
+        int warning = s.aim, pass = Math.max(4, FightController.seconds(Config.SWEEP_PASS.get()));
+        double arc = Math.toRadians(Config.SWEEP_ARC.get()), turn = arc / pass * s.direction;
         // Comme pour les attaques au sol, le vol n'est coupé qu'après le temps d'avertissement.
-        if (active || s.ticks >= Math.min(warning, FightController.seconds(Config.CUT_FLIGHT_WARNING.get()))) {
+        if (s.shots > 1 || s.step == Step.ACTIVE || s.ticks >= Math.min(warning, FightController.seconds(Config.CUT_FLIGHT_WARNING.get()))) {
             s.cuttingFlight = true;
             FightController.cutFlight(level, guardian, fight, true);
         } else if (s.ticks % 4 == 0) {
             for (ServerPlayer p : FightController.arenaPlayers(level, guardian)) Signs.burst(level, Config.FLIGHT_CUT_SIGN, p.position(), 4, 0.4, 0.01);
         }
-        double turn = active ? Math.PI * 2 / Math.max(1, FightController.seconds(Config.SWEEP_TURN.get())) : 0;
-        double before = s.angle;
-        s.angle += turn * s.direction;
-        int arms = Config.SWEEP_ARMS.count(s.players);
-        List<ServerPlayer> players = FightController.arenaPlayers(level, guardian);
-        for (int i = 0; i < arms; i++) {
-            double offset = Math.PI * 2 * i / arms;
-            double end = drawArm(level, s.center, s.angle + offset);
-            if (!active) continue;
-            for (ServerPlayer p : players) {
-                double dx = p.getX() - s.center.x, dz = p.getZ() - s.center.z;
-                double r = Math.sqrt(dx * dx + dz * dz);
-                if (r < SWEEP_START || r > end) continue;
-                double feet = p.getY() - FightController.surface(level, p.getX(), p.getZ());
-                if (feet < -1.5 || feet >= Config.SWEEP_HEIGHT.get()) continue;
-                // Écart d'angle avec le rayon, positif si le joueur est devant lui : touché si le rayon l'a franchi ou le frôle.
-                double ahead = wrap(Math.atan2(dz, dx) - before - offset) * s.direction;
-                double now = ahead - turn;
-                boolean crossed = ahead >= 0 && now <= 0;
-                boolean close = Math.abs(now) < Math.PI / 2 && r * Math.abs(Math.sin(now)) <= SWEEP_HALF_WIDTH;
-                if (!crossed && !close) continue;
-                Integer last = s.lastHit.get(p.getUUID());
-                if (last != null && s.ticks - last < HIT_COOLDOWN) continue;
+        boolean active = s.step == Step.ACTIVE;
+        // Le corps qu'on voit a quelques ticks de retard sur son orientation : elle prend un peu d'avance sur le rayon.
+        double lead = active ? s.angle + turn * Math.min(pass, s.ticks + 6) : s.angle;
+        guardian.setYRot(Mth.approachDegrees(guardian.getYRot(), (float) Math.toDegrees(lead) + 90, active ? 14 : 9));
+        pin(guardian, s.from, null);
+        if (!active) {
+            if (s.ticks < warning) return;
+            step(s, Step.ACTIVE);
+            for (double r : s.radii) Effect.scythe(level, guardian, s.center, r, s.angle, turn, pass, SWEEP_ECHO, Effect.RED);
+            FightController.ownGesture(guardian, Gesture.SWEEP, pass, null, new Vec3(s.angle, turn, 0), (float) s.facing, s.direction);
+            Signs.play(level, Config.SWEEP_SIGN, s.from, 9f, 1.4f);
+            Signs.play(level, Config.BREATH_SIGN, s.from, 7f, 0.6f);
+            return;
+        }
+        Vec3 mouth = FightController.head(guardian);
+        for (ServerPlayer p : FightController.arenaPlayers(level, guardian)) {
+            Integer last = s.lastHit.get(p.getUUID());
+            if (last != null && s.ticks - last < HIT_COOLDOWN) continue;
+            double dx = p.getX() - s.center.x, dz = p.getZ() - s.center.z, r = Math.hypot(dx, dz), at = wrap(Math.atan2(dz, dx) - s.angle) * s.direction;
+            if (at < -0.2) at += Math.PI * 2;
+            double feet = p.getY() - FightController.floor(level, p.getX(), p.getZ(), p.getY());
+            Vec3 body = p.getBoundingBox().getCenter();
+            for (double cut : s.radii) {
+                double step = arc / pass, now = step * s.ticks, echo = step * (s.ticks - SWEEP_ECHO), wide = SWEEP_HALF_WIDTH / Math.max(4, cut);
+                boolean near = Math.abs(r - cut) <= SWEEP_HALF_WIDTH && feet > -1.5 && at <= arc + wide;
+                boolean beam = s.ticks <= pass && near && feet < SWEEP_LOW && at >= now - step - wide && at <= now + wide;
+                boolean burst = near && Math.abs(r - cut) <= SWEEP_HALF_WIDTH - 0.6 && feet < SWEEP_LOW + 1 && echo > 0 && at >= echo - step && at <= echo;
+                if (!beam && !burst && s.ticks <= pass) {
+                    double f = s.angle + turn * s.ticks;
+                    Vec3 end = new Vec3(s.center.x + Math.cos(f) * cut, FightController.floor(level, s.center.x + Math.cos(f) * cut, s.center.z + Math.sin(f) * cut, s.center.y), s.center.z + Math.sin(f) * cut);
+                    beam = FightController.near(body, mouth, end) < 1.5;
+                }
+                if (!beam && !burst) continue;
+                // Une ruine entre la gueule et lui arrête le rayon, mais pas le sol qui éclate.
+                if (beam && level.clip(new ClipContext(mouth, body, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, guardian)).getType() != HitResult.Type.MISS) continue;
                 s.lastHit.put(p.getUUID(), s.ticks);
-                hurt(level, guardian, p, Config.SWEEP_DAMAGE.at(s.players));
+                hurt(level, guardian, p, Config.SWEEP_DAMAGE.at(s.players) * (beam ? 1 : 0.6));
+                break;
             }
         }
-        if (s.ticks % 3 == 0) Signs.line(level, Config.SWEEP_SIGN, s.from, s.center.add(0, 1.5, 0), 1);
-        if (!active && s.ticks >= warning) {
-            step(s, Step.ACTIVE);
-            showArms(level, s, true);
-            Signs.play(level, Config.SWEEP_SIGN, s.center, 8f, 1.4f);
-        } else if (active && s.ticks >= FightController.seconds(Config.SWEEP_DURATION.get())) {
-            finish(guardian, fight, s);
-        }
+        if (s.ticks == pass) FightController.ownGesture(guardian, Gesture.PERCH, SWEEP_ECHO + 30, null, new Vec3(s.angle + arc * s.direction, 0, 0), (float) s.facing, -s.direction);
+        if (s.ticks < pass + SWEEP_ECHO) return;
+        s.lastHit.clear();
+        if (s.shots >= Config.SWEEP_PASSES.get()) finish(guardian, fight, s);
+        else nextCut(level, guardian, s, FightController.seconds(Config.SWEEP_WARNING.get()) / 2);
     }
 
-    private static void showArms(ServerLevel level, State s, boolean active) {
-        double turn = active ? Math.PI * 2 / Math.max(1, FightController.seconds(Config.SWEEP_TURN.get())) * s.direction : 0;
-        int ticks = Math.max(1, FightController.seconds((active ? Config.SWEEP_DURATION : Config.SWEEP_WARNING).get()));
-        for (int i = 0; i < Config.SWEEP_ARMS.count(s.players); i++) {
-            Effect.arm(level, s.center, s.angle + Math.PI * 2 * i / Config.SWEEP_ARMS.count(s.players), turn, SWEEP_START, Config.SWEEP_LENGTH.get(),
-                    Config.SWEEP_HEIGHT.get(), SWEEP_WALL, active ? Effect.RED : Effect.GOLD, ticks);
+    /** Choisit la coupe suivante : de l'autre côté, et à la distance où se trouve maintenant le joueur visé. */
+    private static void nextCut(ServerLevel level, DraconicGuardianEntity guardian, State s, int warning) {
+        List<ServerPlayer> players = FightController.arenaPlayers(level, guardian);
+        ServerPlayer target = s.shots % 2 == 0 || players.isEmpty() ? FightController.player(level, s.target) : players.get(FightController.RANDOM.nextInt(players.size()));
+        Vec3 to = target == null ? new Vec3(20, 0, 0) : flat(target.position().subtract(s.center));
+        double most = Math.max(SWEEP_NEAR + 1, Math.min(Config.SWEEP_LENGTH.get(), 48)), arc = Math.toRadians(Config.SWEEP_ARC.get());
+        s.direction = -s.direction;
+        s.shots++;
+        s.radii = new double[Config.SWEEP_ARMS.count(s.players)];
+        double first = Mth.clamp(to.length(), SWEEP_NEAR, most), mean = 0;
+        // Les autres rayons passent en deçà et au-delà : il reste toujours un couloir entre deux.
+        for (int i = 0, out = 0; i < s.radii.length; i++) {
+            double r = first;
+            for (; i > 0; ) {
+                int k = ++out;
+                r = first + (k % 2 == 1 ? 1 : -1) * SWEEP_GAP * ((k + 1) / 2);
+                if (r >= SWEEP_NEAR - 1 && r <= most + 8 || k > 12) break;
+            }
+            s.radii[i] = r;
+            mean += r / s.radii.length;
         }
-        Effect.column(level, Effect.nextId(), s.center, 3, 3, Math.max(5, s.from.y - s.center.y), active ? Effect.RED : Effect.GOLD, ticks);
-    }
-
-    /** Dessine un rayon qui suit le relief ; renvoie la distance où une paroi (pilier) l'arrête. */
-    private static double drawArm(ServerLevel level, Vec3 center, double angle) {
-        double cos = Math.cos(angle), sin = Math.sin(angle);
-        double length = Config.SWEEP_LENGTH.get();
-        double lift = Math.min(0.6, Config.SWEEP_HEIGHT.get() / 2);
-        double previous = Double.NaN;
-        for (double r = SWEEP_START; r <= length; r += 1) {
-            double x = center.x + cos * r, z = center.z + sin * r;
-            double y = FightController.surface(level, x, z);
-            if (y <= level.getMinBuildHeight() + 1) continue; // vide
-            if (y > previous + SWEEP_WALL) return r;
-            previous = y;
-            Signs.burst(level, Config.SWEEP_SIGN, new Vec3(x, y + lift, z), 1, 0, 0);
-        }
-        return length;
+        s.angle = Math.atan2(to.z, to.x) - s.direction * arc / 2;
+        s.facing = Math.atan2(s.from.y + 4 - s.center.y, Math.max(4, mean - 12));
+        s.aim = Math.max(10, warning);
+        step(s, Step.TELEGRAPH);
+        for (double r : s.radii) Effect.track(level, s.center, r, s.angle, arc * s.direction, Effect.GOLD, s.aim + 2);
+        FightController.ownGesture(guardian, Gesture.PERCH, s.aim, null, new Vec3(s.angle, 0, 0), (float) s.facing, s.direction);
+        Signs.play(level, Config.SWEEP_SIGN, s.center, 8f, 0.7f);
     }
 
     private static double wrap(double angle) {
@@ -859,14 +1098,14 @@ public final class SpecialAttacks {
             case meteors -> "Chaos Rain: keep moving!";
             case dive -> "Dive: get clear, then jump!";
             case rift -> "Rift: get away!";
-            case sweep -> "Sweep: jump over the beam!";
-            case withers -> "Withers incoming!";
+            case sweep -> "Chaos Scythe: get out of the marked arcs!";
+            case withers -> "Drakelins incoming!";
             case lock_laser -> "Locked laser: dodge when it turns red!";
             case arcs -> "Chaos Grid: do not touch the walls!";
             case nova -> "Crystal overload: jump over the wave!";
             case volley -> "";
         };
-        Component message = Component.translatableWithFallback("attack.chaosrework." + kind, text).withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
+        Component message = Component.translatableWithFallback("attack.betterchaosguardian." + kind, text).withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
         for (ServerPlayer p : FightController.arenaPlayers(level, guardian)) p.displayClientMessage(message, true);
     }
 }

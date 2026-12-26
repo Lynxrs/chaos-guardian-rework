@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  " p ",
+  "pep",
+  " p "
+ ],
+ "key": {
+  "p": {
+   "item": "betterchaosguardian:draconium_plating"
+  },
+  "e": {
+   "item": "minecraft:ender_eye"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:dragon_eye",
+  "count": 4
+ }
+}

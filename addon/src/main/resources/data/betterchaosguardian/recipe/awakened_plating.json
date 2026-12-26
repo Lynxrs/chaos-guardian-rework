@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###",
+  "#o#",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "betterchaosguardian:draconium_plating"
+  },
+  "o": {
+   "item": "minecraft:gold_ingot"
+  }
+ },
+ "result": {
+  "id": "betterchaosguardian:awakened_plating",
+  "count": 8
+ }
+}

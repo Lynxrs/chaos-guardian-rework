@@ -15,6 +15,6 @@ public class ComponentItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.chaosrework.component.tooltip").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.betterchaosguardian.component.tooltip").withStyle(ChatFormatting.GRAY));
     }
 }

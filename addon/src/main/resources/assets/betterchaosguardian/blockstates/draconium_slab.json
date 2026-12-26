@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "betterchaosguardian:block/draconium_slab"
+    },
+    "type=double": {
+      "model": "betterchaosguardian:block/draconium_planks"
+    },
+    "type=top": {
+      "model": "betterchaosguardian:block/draconium_slab_top"
+    }
+  }
+}

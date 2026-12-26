@@ -1,0 +1,75 @@
+{
+ "description": {
+  "translate": "enchantment.betterchaosguardian.chaos_stride",
+  "color": "light_purple"
+ },
+ "supported_items": "#minecraft:enchantable/foot_armor",
+ "weight": 1,
+ "max_level": 3,
+ "min_cost": {
+  "base": 20,
+  "per_level_above_first": 10
+ },
+ "max_cost": {
+  "base": 60,
+  "per_level_above_first": 10
+ },
+ "anvil_cost": 4,
+ "slots": [
+  "feet"
+ ],
+ "effects": {
+  "minecraft:attributes": [
+   {
+    "id": "betterchaosguardian:enchantment.chaos_stride_fall",
+    "attribute": "minecraft:generic.safe_fall_distance",
+    "amount": {
+     "type": "minecraft:linear",
+     "base": 2,
+     "per_level_above_first": 2
+    },
+    "operation": "add_value"
+   },
+   {
+    "id": "betterchaosguardian:enchantment.chaos_stride_jump",
+    "attribute": "minecraft:generic.jump_strength",
+    "amount": {
+     "type": "minecraft:linear",
+     "base": 0.04,
+     "per_level_above_first": 0.03
+    },
+    "operation": "add_value"
+   },
+   {
+    "id": "betterchaosguardian:enchantment.chaos_stride_step",
+    "attribute": "minecraft:generic.step_height",
+    "amount": 0.5,
+    "operation": "add_value"
+   }
+  ],
+  "minecraft:tick": [
+   {
+    "effect": {
+     "type": "minecraft:spawn_particles",
+     "particle": {
+      "type": "minecraft:witch"
+     },
+     "horizontal_position": {
+      "type": "in_bounding_box"
+     },
+     "vertical_position": {
+      "type": "in_bounding_box",
+      "scale": 0.1
+     },
+     "horizontal_velocity": {},
+     "vertical_velocity": {},
+     "speed": 0.0
+    },
+    "requirements": {
+     "condition": "minecraft:random_chance",
+     "chance": 0.06
+    }
+   }
+  ]
+ }
+}

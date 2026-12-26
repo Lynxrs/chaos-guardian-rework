@@ -1,0 +1,36 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "betterchaosguardian:block/draconium_moss"
+   },
+   {
+    "model": "betterchaosguardian:block/draconium_moss",
+    "y": 90
+   },
+   {
+    "model": "betterchaosguardian:block/draconium_moss",
+    "y": 180
+   },
+   {
+    "model": "betterchaosguardian:block/draconium_moss",
+    "y": 270
+   },
+   {
+    "model": "betterchaosguardian:block/draconium_moss_1"
+   },
+   {
+    "model": "betterchaosguardian:block/draconium_moss_1",
+    "y": 90
+   },
+   {
+    "model": "betterchaosguardian:block/draconium_moss_1",
+    "y": 180
+   },
+   {
+    "model": "betterchaosguardian:block/draconium_moss_1",
+    "y": 270
+   }
+  ]
+ }
+}
